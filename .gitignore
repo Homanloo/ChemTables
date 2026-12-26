@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+PLAN.fa.md
+PROJECT_REPORT.fa.md

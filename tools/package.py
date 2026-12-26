@@ -1,0 +1,60 @@
+"""Make a portable HTML and an English source archive next to the repository."""
+import base64
+import re
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return (root / path).read_text(encoding="utf-8")
+
+
+html = read("index.html")
+scripts = re.findall(r'<script defer src="([^"]+)"></script>', html)
+assert scripts == [
+    "grids.js",
+    "grids_v3.js",
+    "models.js",
+    "v3.js",
+    "engine.js",
+    "catalog.js",
+    "release.js",
+    "app.js",
+    "chart.js",
+]
+html = re.sub(r'<script defer src="[^"]+"></script>', "", html)
+html = html.replace('<link rel="manifest" href="manifest.webmanifest" />\n', "")
+html = html.replace('<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />\n', "")
+html = html.replace('<link rel="stylesheet" href="styles.css" />', "<style>" + read("styles.css") + "</style>")
+html = html.replace('href="./index.html"', 'href="./ChemTables-v3.html"')
+for asset in ["assets/mark.svg", "assets/vessel.svg", "assets/files/inter-latin-wght-normal.woff2"]:
+    mime = "font/woff2" if asset.endswith("woff2") else "image/svg+xml"
+    src = base64.b64encode((root / asset).read_bytes()).decode("ascii")
+    html = html.replace(asset, "data:" + mime + ";base64," + src)
+notices = "\n".join(f.read_text(encoding="utf8") for f in sorted((root / "assets").glob("*.txt")))
+end = "<!-- " + notices.replace("--", "—") + " -->\n" + "".join(
+    "<script>\n" + read(p) + "\n</script>\n" for p in scripts
+)
+html = html.replace("</body>", end + "</body>")
+(root.parent / "ChemTables-v3.html").write_text(html, encoding="utf-8")
+
+with ZipFile(root.parent / "ChemTables-v3-source.zip", "w", ZIP_DEFLATED) as z:
+    for folder in ["assets", "tools", "tests", "docs", ".github"]:
+        for f in (root / folder).rglob("*"):
+            if f.is_file() and "__pycache__" not in f.parts:
+                z.write(f, "ChemTables/" + f.relative_to(root).as_posix())
+    for name in scripts + [
+        "index.html",
+        "styles.css",
+        "manifest.webmanifest",
+        "service-worker.js",
+        "LICENSE",
+        "README.md",
+        "VALIDATION.md",
+        "REFERENCES.md",
+        "COVERAGE.md",
+        ".gitignore",
+    ]:
+        z.write(root / name, "ChemTables/" + name)

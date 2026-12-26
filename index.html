@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChemTables · Chemical Engineering Reference</title>
+    <meta
+      name="description"
+      content="Look up, interpolate and plot physical properties and chemical engineering data with traceable sources."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ramtin-mirabedini.github.io/ChemTables/" />
+    <meta property="og:title" content="ChemTables — Offline Chemical Engineering Reference (PWA)" />
+    <meta
+      property="og:description"
+      content="167 interactive chemical engineering tables, equations of state, correlations, inverse lookups, and charts across 8 core subjects."
+    />
+    <meta property="og:image" content="https://ramtin-mirabedini.github.io/ChemTables/docs/preview-dark.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ramtin-mirabedini.github.io/ChemTables/docs/preview-dark.png" />
+    <meta name="theme-color" content="#0d5354" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="grids.js"></script>
+    <script defer src="grids_v3.js"></script>
+    <script defer src="models.js"></script>
+    <script defer src="v3.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="release.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="chart.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <button class="mobile icon" id="menu" aria-label="Table library" data-i="menu"></button>
+        <a class="brand" href="./index.html"
+          ><img src="assets/mark.svg" alt="" />Chem<span>Tables</span></a
+        >
+        <button id="search" aria-label="Search tables" data-i="search">
+          <span>Search tables and properties</span><kbd>Ctrl K</kbd>
+        </button>
+        <nav>
+          <button id="installApp" hidden data-i="install" aria-label="Install app"><span>Install</span></button>
+          <button id="saved" data-i="bookmark" aria-label="Saved"><span>Saved</span></button>
+          <button id="history" data-i="history" aria-label="History"><span>History</span></button>
+          <button class="icon" id="theme" data-i="moon" aria-label="Toggle theme"></button>
+        </nav>
+      </div>
+    </header>
+    <div id="shade"></div>
+    <div class="layout">
+      <aside>
+        <div class="line">
+          <h2 class="caps">Table library</h2>
+          <button class="mobile icon" id="closemenu" data-i="close" aria-label="Close library"></button>
+        </div>
+        <div class="sidefilter">
+          <input id="sideFilter" type="search" placeholder="Filter tables..." aria-label="Filter table library" autocomplete="off" />
+        </div>
+        <div id="tree"></div>
+        <div class="links">
+          <button id="import" data-i="table">Use my own table</button>
+          <button id="references" data-i="book">Sources & references</button>
+          <button id="help" data-i="help">How to use</button>
+          <button id="feedback" data-i="feedback">Report issue / feedback</button>
+        </div>
+      </aside>
+      <main>
+        <section id="banner">
+          <div class="caps" id="subject"></div>
+          <h1></h1>
+          <p id="subtitle"></p>
+          <div class="banner-actions">
+            <button id="share" class="icon" aria-label="Copy shareable link" title="Copy shareable link" data-i="share"></button>
+            <button id="save" class="icon" aria-label="Save table"></button>
+          </div>
+        </section>
+        <section class="card inputs">
+          <div class="line">
+            <h2 data-i="sliders">Input parameters</h2>
+            <div class="actions">
+              <button id="inverse">Inverse lookup</button
+              ><button id="reset" data-i="reset">Reset</button>
+            </div>
+          </div>
+          <form novalidate>
+            <div id="inputs"></div>
+            <button id="submit" class="primary">Look up <i data-i="arrow"></i></button>
+          </form>
+          <div id="error" role="alert"></div>
+        </section>
+        <section class="card results">
+          <div class="line tabs">
+            <div id="tabs">
+              <button data-tab="results" data-i="list">Results</button>
+              <button data-tab="chart" data-i="chart">Chart</button>
+              <button data-tab="grid" data-i="table">Data table</button>
+            </div>
+            <div class="actions">
+              <button
+                id="copy"
+                title="Copy results"
+                class="icon"
+                aria-label="Copy results"
+                data-i="copy"
+              ></button>
+              <button
+                id="export"
+                title="Download CSV"
+                class="icon"
+                aria-label="Download CSV"
+                data-i="download"
+              ></button>
+            </div>
+          </div>
+          <div id="output" aria-live="polite"></div>
+        </section>
+        <section id="notes"></section>
+      </main>
+    </div>
+    <dialog>
+      <div class="line">
+        <h2 id="dialogTitle"></h2>
+        <button class="icon" id="close" data-i="close" aria-label="Close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <noscript>Enable JavaScript to look up engineering data.</noscript>
+  </body>
+</html>
