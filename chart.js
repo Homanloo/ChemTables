@@ -165,10 +165,12 @@ function drawChart(axisName, mode) {
       if (y === null || (i && isBreak(s, i))) paths.push([])
       if (y !== null) paths.at(-1).push(X(v).toFixed(2) + ',' + Y(y).toFixed(2))
     })
+    // Repeating the last point keeps a one-point step visible as a dot.
     return paths
+      .filter((path) => path.length)
       .map(
         (path) =>
-          `<polyline fill="none" stroke="${s.color}" stroke-width="${series[0] === s ? 2.8 : 1.9}" stroke-linejoin="round" points="${path.join(' ')}"/>`,
+          `<polyline fill="none" stroke="${s.color}" stroke-width="${series[0] === s ? 2.8 : 1.9}" stroke-linejoin="round" stroke-linecap="round" points="${[...path, path.at(-1)].join(' ')}"/>`,
       )
       .join('')
   }
