@@ -98,6 +98,11 @@ test('fluid mechanics: dragShapes, flowMeters, settling, npsh, minor, extended u
   const dCrisis = lookup('dragShapes', { Re: 5e5 }).values
   assert.ok(dLow.cdSphere > 0.42 && dLow.cdSphere < 0.52 && dCrisis.cdSphere < 0.25)
   assert.ok(lookup('flowMeters', { Re: 2e5, boreRatio: 0.5 }).values.cdVenturi > 0.99)
+  for (const Re of [1.5, 133]) {
+    const below = lookup('dragShapes', { Re: Re * 0.999 }).values.cdDisk
+    const above = lookup('dragShapes', { Re: Re * 1.001 }).values.cdDisk
+    approx(below, above, above * 0.005)
+  }
   const set = lookup('settling', { archimedes: 1e4 }).values
   assert.ok(set.reTermSph > 100 && set.reTermSph < 250)
   assert.ok(lookup('npsh', { T: 100 }).values.hv0 > 10)

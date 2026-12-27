@@ -955,6 +955,13 @@
     ['cdCyl', 'Cylinder (normal)', 'CD,cyl'],
     ['cdDisk', 'Thin disk (normal)', 'CD,disk'],
   ])
+  // Thin circular disk normal to flow (Clift, Grace & Weber, 1978)
+  function diskDrag(re) {
+    const creeping = 64 / (PI * re)
+    if (re <= 1.5) return creeping * (1 + 10 ** (-0.883 + 0.906 * log10(re) - 0.025 * log10(re) ** 2))
+    if (re <= 133) return creeping * (1 + 0.138 * re ** 0.792)
+    return 1.17
+  }
   model(
     'dragShapes',
     2,
@@ -973,10 +980,7 @@
       // Morrison / White infinite cylinder normal to flow
       const cdCyl =
         1 + 10 / re ** 0.67 + (re > 1e5 ? -0.8 / (1 + (3.5e5 / re) ** 8) : 0)
-      // Thin circular disk normal to flow (Clift-Grace-Weber)
-      const cdDisk =
-        re < 1.5 ? (64 / (PI * re)) * (1 + re / (2 * PI)) : 1.17 + 16 / re ** 0.75
-      return [cdSph, cdCyl, cdDisk]
+      return [cdSph, cdCyl, diskDrag(re)]
     },
     'morrison drag',
     'Morrison full-range sphere correlation (captures drag crisis near Re ≈ 3×10⁵), infinite cylinder normal to flow, and thin disk normal to flow.',
