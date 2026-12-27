@@ -1,4 +1,4 @@
-const palette = ['#079789', '#4a85d5', '#d48725', '#9562ce', '#db5671', '#4b9b41', '#827e6f']
+const palette = ['#079789', '#4a85d5', '#d48725', '#9562ce', '#db5671', '#4b9b41', '#827e6f', '#9a5b3c']
 const compareTables = [
   'liquids',
   'gases',
