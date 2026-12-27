@@ -89,8 +89,8 @@ function drawChart(axisName, mode) {
   const ys = series.flatMap((s) => s.data).filter(Number.isFinite)
   if (!ys.length) ys.push(0, 1)
   const w = out.clientWidth,
-    h = w < 530 ? 280 : 330,
-    left = w < 530 ? 66 : 92,
+    h = w < 530 ? 340 : 330,
+    left = w < 530 ? 74 : 92,
     right = w - 30,
     top = 20,
     bottom = h - 55
@@ -172,6 +172,11 @@ function drawChart(axisName, mode) {
       )
       .join('')
   }
+  const yName =
+    mode === 'compare'
+      ? unitName(property) || 'Dimensionless'
+      : `${fields[property][0]} (${fields[property][2]})`
+  const yMiddle = (top + bottom) / 2
   const select = (name, label, items, val) =>
     `<select id="${name}" aria-label="${label}">${opts(items, val)}</select>`
   const choices = [['single', 'Single curve']]
@@ -198,10 +203,10 @@ function drawChart(axisName, mode) {
    <button type="button" id="saveSvg">${icon('download', 14)}SVG</button>
    <button type="button" id="savePng">${icon('image', 14)}PNG</button>
  </div></div>
- <div class="legend">${series.map((s) => `<span><i class="dot" style="background:${s.color}"></i>${s.label}</span>`).join('')}${mode !== 'family' && z ? '<small>' + fixed + '</small>' : ''}
- <small>${fields[property][2]}${logY ? ' · log scale' : ''}</small></div>
+ <div class="legend">${series.map((s) => `<span><i class="dot" style="background:${s.color}"></i>${s.label}</span>`).join('')}${mode !== 'family' && z ? '<small>' + fixed + '</small>' : ''}</div>
  <svg id="plot" role="img" aria-label="${fields[property][0]} vs. ${fields[x][0]}" viewBox="0 0 ${w} ${h}" style="cursor:crosshair">
- <g font-size="${w < 520 ? 10 : 12}" fill="currentColor">${lines}
+ <g font-size="${w < 520 ? 11 : 12}" fill="currentColor">${lines}
+ <text x="14" y="${yMiddle}" text-anchor="middle" transform="rotate(-90 14 ${yMiddle})">${yName}${logY ? ' · log scale' : ''}</text>
  <text x="${(left + right) / 2}" y="${h - 10}" text-anchor="middle">${fields[x][0]} (${fields[x][2]})${logX ? ' · log scale' : ''}</text></g>
  ${(id === 'xy' && property === 'y') || (x === 'xi' && property === 'yi') ? '<path d="M' + left + ' ' + Y(0) + 'L' + right + ' ' + Y(100) + '" stroke="currentColor" stroke-dasharray="5 5"/>' : ''}
  ${series.slice().reverse().map(curve).join('')}
