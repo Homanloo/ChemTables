@@ -1252,22 +1252,6 @@ button:disabled {
 #tree .children button.active:before {
   left: 0;
 }
-@media (max-width: 550px) {
-  #inverse,
-  #reset {
-    font-size: 11px;
-  }
-  .inputs h2 {
-    font-size: 14px;
-  }
-  .inputs h2 svg {
-    display: none;
-  }
-  .inputs .line {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-}
 #aux {
   padding: 18px 24px;
   display: grid;
@@ -1328,9 +1312,6 @@ button:disabled {
   }
   #auxOutput {
     font-size: 12px;
-  }
-  .inputs .line {
-    row-gap: 8px;
   }
 }
 dialog.wide {
@@ -1447,8 +1428,62 @@ dialog.wide {
   color: var(--teal);
   font-weight: 600;
 }
-@media (max-width: 550px) {
-  #batch {
-    font-size: 11px;
+/* Phones and tablets zoom into a control whose text is smaller than 16px. */
+@media (max-width: 700px), (pointer: coarse) {
+  input,
+  select,
+  textarea,
+  .field input,
+  .field select,
+  .tools select,
+  .sidefilter input,
+  .batch-map select,
+  #aux select,
+  #batchText,
+  #dataText {
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .icon,
+  nav button,
+  .banner-actions button,
+  .tabs .actions button,
+  .chartActions button,
+  .batch-btn,
+  .tools select,
+  .batch-map select {
+    height: 40px;
+  }
+  .banner-actions button {
+    width: 40px;
+  }
+  .icon,
+  nav button,
+  .tabs .actions button {
+    width: 36px;
+  }
+  nav {
+    gap: 0;
+  }
+  .inputs .line {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .inputs .actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+  }
+  .inputs .actions button {
+    height: 40px;
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 370px) {
+  .icon,
+  nav button {
+    width: 33px;
   }
 }
