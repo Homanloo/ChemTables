@@ -147,7 +147,8 @@ function selectTable(id, values = null, byPressure = false, showTab = 'results')
   mark()
   const active = $('.children .active')
   if (active) active.parentNode.scrollTop = Math.max(0, active.offsetTop - 100)
-  const [subject, img, book, url] = subjects[current.group]
+  const [subject, img, book, url, image] = subjects[current.group]
+  $('#banner').style.setProperty('--subject-image', image ? `url("${image}")` : '')
   $('#subject').innerHTML = icon(img, 17) + subject
   $('h1').textContent = current.title
   $('#subtitle').textContent = current.description
