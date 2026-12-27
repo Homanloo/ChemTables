@@ -72,6 +72,7 @@
   }
   const units = [
     { '°C': [1, 0], K: [1, -273.15], '°F': [5 / 9, -160 / 9] },
+    { 'Δ°C': [1, 0], 'ΔK': [1, 0], 'Δ°F': [5 / 9, 0] },
     {
       kPa: [1, 0],
       bar: [100, 0],
@@ -99,7 +100,7 @@
   function unitFromHeader(header, baseUnit) {
     const group = units.find((g) => Object.hasOwn(g, baseUnit))
     if (!group) return null
-    const simplify = (text) => String(text).replace(/[\s°]|deg/gi, '').toLowerCase()
+    const simplify = (text) => String(text).replace(/[\s°Δ]|deg/gi, '').toLowerCase()
     const name = simplify(header)
     const written = (unit) => name.endsWith(`(${simplify(unit)})`) || name.endsWith(`[${simplify(unit)}]`)
     return Object.keys(group).find(written) ?? null
