@@ -163,6 +163,13 @@ test('reaction engineering & process control: varVolume, weiszHicks, pelletOrder
   assert.ok(globalThis.grids.laplace.rows.length >= 22)
 })
 
+test('Mears criterion of 0.15 means a 5% loss across the external film', () => {
+  const { cWP, cMears, etaOverall } = lookup('catalystCriteria', { thiele: 1, BiM: 5 }).values
+  approx(cMears, cWP / 5, 1e-12)
+  const internalEffectiveness = cWP / 1 ** 2
+  approx(internalEffectiveness / etaOverall, 1 + cMears / 3, 1e-12)
+})
+
 test('catalog release binds v3 and hides consolidated duplicates while keeping backward-compatible grids', () => {
   const root = path.resolve(__dirname, '..')
   const catalog = new Function(

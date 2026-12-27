@@ -1921,12 +1921,12 @@
     (phi, bim) => {
       const eta = (3 * (phi / Math.tanh(phi) - 1)) / (phi * phi)
       const cwp = eta * phi * phi
-      const cm = cwp / (3 * bim) // using observable rate (-r_obs)*R/(kc*C_Ab) = (eta*phi^2/3)/Bi_m
+      const cm = cwp / bim // observed rate per pellet volume × R / (kc CAb)
       const omega = eta / (1 + cwp / (3 * bim))
       return [cwp, cm, omega]
     },
     'weiszRef',
-    'Internal diffusion negligible when Cwp = ηφ² ≪ 1. External film resistance negligible when Mears CM = ηφ²/(3 Biₘ) < 0.15/n (sphere R = 3 Vp/Ap).',
+    'Internal diffusion negligible when Cwp = ηφ² ≪ 1. External film resistance negligible when Mears CM = ηφ²/Biₘ < 0.15/n (sphere of radius R).',
     { logAxes: ['thiele'] },
   )
 
