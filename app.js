@@ -289,9 +289,13 @@ function gridCoords(i) {
   const [y, b] = axes[1]
   return { [x]: a[Math.floor(i / b.length)], [y]: b[i % b.length] }
 }
+const phoneScreen = matchMedia('(max-width: 700px)')
 function reference(indices, weights = false) {
+  const inputCount = Object.keys(grid.axes).length
   const cols = Object.keys(grid.axes).concat(grid.cols)
-  return `<div class="wrap"><table class="grid"><thead><tr>${weights ? '<th>Weight</th>' : ''}${cols.map((k) => `<th>${fields[k][0]}<small>${fields[k][1]} · ${fields[k][2]}</small></th>`).join('')}</tr></thead><tbody>${indices
+  const digits = phoneScreen.matches ? 6 : 10
+  const inputClass = (index) => (index < inputCount ? 'input-column' : '')
+  return `<div class="wrap"><table class="grid"><thead><tr>${weights ? '<th>Weight</th>' : ''}${cols.map((k, index) => `<th class="${inputClass(index)}">${fields[k][0]}<small>${fields[k][1]} · ${fields[k][2]}</small></th>`).join('')}</tr></thead><tbody>${indices
     .map((i) => {
       const match = result?.points.find((p) => p.i === i)
       return `<tr data-row="${i}" tabindex="0" class="${match ? 'used' : ''}">${weights ? `<td>${fmt(match.weight * 100)}%</td>` : ''}${Object.values(
@@ -300,7 +304,7 @@ function reference(indices, weights = false) {
         .concat(grid.rows[i])
         .map(
           (v, index) =>
-            `<td class="num">${grid.categories && index === 0 ? grid.categories[v] : fmt(v, 10)}</td>`,
+            `<td class="num ${inputClass(index)}">${grid.categories && index === 0 ? grid.categories[v] : fmt(v, digits)}</td>`,
         )
         .join('')}</tr>`
     })

@@ -20,6 +20,7 @@
   --nav: 274px;
   --sidebar-title-height: 0px;
   --filter-height: 52px;
+  --input-column-width: 92px;
   --shadow: 0 1px 2px #0f1f2e08, 0 8px 24px -12px #0f1f2e12;
 }
 :root.dark {
@@ -1485,5 +1486,32 @@ dialog.wide {
   .icon,
   nav button {
     width: 33px;
+  }
+}
+/* Keep the input columns in view while a wide table scrolls sideways. */
+@media (max-width: 700px) {
+  .grid tr {
+    background: var(--card);
+  }
+  .grid .used {
+    background: var(--mint);
+  }
+  .grid .input-column {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: var(--input-column-width);
+    min-width: var(--input-column-width);
+    max-width: var(--input-column-width);
+    white-space: normal;
+    background: inherit;
+    box-shadow: 1px 0 var(--line);
+  }
+  .grid .input-column + .input-column {
+    left: var(--input-column-width);
+  }
+  .grid th.input-column {
+    z-index: 2;
+    background: var(--light);
   }
 }
