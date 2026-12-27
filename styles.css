@@ -1513,6 +1513,17 @@ dialog.wide {
   .grid .input-column + .input-column {
     left: var(--input-column-width);
   }
+  /* Stop on whole columns, so no value is left half hidden behind the input columns. */
+  .wrap:has(.input-column) {
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--input-column-width);
+  }
+  .wrap:has(.input-column + .input-column) {
+    scroll-padding-left: calc(2 * var(--input-column-width));
+  }
+  .grid th:not(.input-column) {
+    scroll-snap-align: start;
+  }
   .grid th.input-column {
     z-index: 2;
     background: var(--light);
