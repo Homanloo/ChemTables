@@ -54,7 +54,7 @@ function drawChart(axisName, mode) {
     property === 'f' ||
     property === 'ff' ||
     (id === 'heisler' && x === 'Fo') ||
-    ['depriester', 'gpdc', 'dragShapes', 'pelletOrders', 'settling'].includes(id) ||
+    ['depriester', 'gpdc', 'dragShapes', 'pelletOrders', 'settling', 'henryPolar'].includes(id) ||
     (id === 'weiszHicks' && x === 'thiele') ||
     (id === 'eqConversion' && property === 'keq')
   const fixed = z ? fields[z][0] + ' = ' + quantity(z, inputs[z]) : ''
