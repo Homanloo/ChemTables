@@ -1,5 +1,7 @@
 # ChemTables
 
+**English** | [فارسی (Persian)](README.fa.md)
+
 **Live Web App (Installable PWA):** https://ramtin-mirabedini.github.io/ChemTables/
 
 An offline-ready **Progressive Web App (PWA)** and chemical engineering reference for coursework and design checks. Look up, interpolate, invert, and plot physical properties, thermodynamic equations of state, heat/mass transfer correlations, unit operations, reactor models, and process control charts with traceable textbook sources.
