@@ -647,10 +647,9 @@
         label: 'Heating surface (Csf)',
         initial: '0.013',
         options: [
-          ['0.013', 'Polished copper (Csf = 0.013)'],
+          ['0.013', 'Polished copper or platinum (Csf = 0.013)'],
           ['0.0068', 'Scored copper (Csf = 0.0068)'],
           ['0.006', 'Brass / ground stainless (Csf = 0.006)'],
-          ['0.014', 'Platinum (Csf = 0.014)'],
           ['0.0132', 'Chemically etched stainless (Csf = 0.0132)'],
         ],
       },
