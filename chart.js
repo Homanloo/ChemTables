@@ -59,7 +59,9 @@ function drawChart(axisName, mode) {
     (id === 'eqConversion' && property === 'keq')
   const fixed = z ? fields[z][0] + ' = ' + quantity(z, inputs[z]) : ''
   const columns =
-    mode === 'compare' ? [property, ...grid.cols.filter((k) => k !== property)] : [property]
+    mode === 'compare'
+      ? [property, ...grid.cols.filter((k) => k !== property && unitName(k) === unitName(property))]
+      : [property]
   const series =
     mode === 'family'
       ? [inputs[z], ...families[id].filter((n) => n !== inputs[z])].map((n) => ({
