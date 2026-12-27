@@ -30,7 +30,7 @@ html = html.replace('<link rel="apple-touch-icon" href="assets/apple-touch-icon.
 styles = read("css/styles.css").replace("../assets/", "assets/")
 html = html.replace('<link rel="stylesheet" href="css/styles.css" />', "<style>" + styles + "</style>")
 html = html.replace('href="./index.html"', 'href="./ChemTables-v3.html"')
-notices = "\n".join(f.read_text(encoding="utf8") for f in sorted((root / "assets").glob("*.txt")))
+notices = "\n".join(f.read_text(encoding="utf8") for f in sorted((root / "assets/licenses").glob("*.txt")))
 end = "<!-- " + notices.replace("--", "—") + " -->\n" + "".join(
     "<script>\n" + read(p) + "\n</script>\n" for p in scripts
 )
@@ -55,9 +55,6 @@ with ZipFile(root.parent / "ChemTables-v3-source.zip", "w", ZIP_DEFLATED) as z:
         "README.md",
         "README.fa.md",
         "CHANGELOG.md",
-        "VALIDATION.md",
-        "REFERENCES.md",
-        "COVERAGE.md",
         ".gitignore",
     ]:
         z.write(root / name, "ChemTables/" + name)

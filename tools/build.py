@@ -268,6 +268,6 @@ def validation() -> None:
             expected=sum(grid['rows'][r][j] for r in rows)/len(rows)
             assert math.isclose(result[k],expected,rel_tol=1e-9,abs_tol=1e-10),(key,k,point)
     report.extend(['',f'Node.js reproduced the expected cell averages for {len(actual)} sampled points.'])
-    (ROOT/'VALIDATION.md').write_text('\n'.join(report)+'\n',encoding='utf8')
+    (ROOT/'docs/VALIDATION.md').write_text('\n'.join(report)+'\n',encoding='utf8')
 
 validation()
