@@ -15,6 +15,18 @@ const families = {
   ntu: [0, 0.25, 0.5, 0.75, 1],
   wet: [0, 20, 40, 60, 80, 100],
 }
+const CURVE_SAMPLES = 300
+// Direct equations are also evaluated between the stored points, so their curves stay smooth.
+function samplePoints(stored, logarithmic) {
+  const steps = grid.evaluate ? Math.ceil(CURVE_SAMPLES / (stored.length - 1)) : 1
+  return stored.flatMap((start, i) => {
+    if (i === stored.length - 1) return [start]
+    const end = stored[i + 1]
+    return Array.from({ length: steps }, (_, j) =>
+      logarithmic ? start * (end / start) ** (j / steps) : start + ((end - start) * j) / steps,
+    )
+  })
+}
 function drawChart(axisName, mode) {
   const out = $('#output'),
     id = current.id,
@@ -54,16 +66,21 @@ function drawChart(axisName, mode) {
           label: fields[z][1] + ' = ' + quantity(z, n),
         }))
       : columns.map((k) => ({ k, n: inputs[z], label: fields[k][0] }))
-  function evalAt(t, s) {
+  function valuesAt(t, n) {
     try {
-      return chem.lookup(key, z ? { [x]: t, [z]: s.n } : { [x]: t }).values[s.k]
+      return chem.lookup(key, z ? { [x]: t, [z]: n } : { [x]: t }).values
     } catch {
-      return null
+      return {}
     }
   }
+  const evalAt = (t, s) => valuesAt(t, s.n)[s.k] ?? null
+  const points = samplePoints(xs, logX)
+  const rowsByFixedValue = new Map()
   series.forEach((s, i) => {
+    if (!rowsByFixedValue.has(s.n))
+      rowsByFixedValue.set(s.n, points.map((t) => valuesAt(t, s.n)))
     s.color = palette[i % palette.length]
-    s.data = xs.map((t) => evalAt(t, s))
+    s.data = rowsByFixedValue.get(s.n).map((values) => values[s.k] ?? null)
   })
   const ys = series.flatMap((s) => s.data).filter(Number.isFinite)
   if (!ys.length) ys.push(0, 1)
@@ -124,7 +141,7 @@ function drawChart(axisName, mode) {
   function curve(s) {
     const paths = [[]]
     let prev = null
-    xs.forEach((v, i) => {
+    points.forEach((v, i) => {
       const y = s.data[i]
       if (y === null || (id === 'lk' && i && Math.abs(Y(y) - Y(prev)) > 120)) paths.push([])
       if (y !== null) paths.at(-1).push(X(v).toFixed(2) + ',' + Y(y).toFixed(2))
@@ -132,8 +149,8 @@ function drawChart(axisName, mode) {
     })
     return paths
       .map(
-        (points) =>
-          `<polyline fill="none" stroke="${s.color}" stroke-width="${series[0] === s ? 2.8 : 1.9}" stroke-linejoin="round" points="${points.join(' ')}"/>`,
+        (path) =>
+          `<polyline fill="none" stroke="${s.color}" stroke-width="${series[0] === s ? 2.8 : 1.9}" stroke-linejoin="round" points="${path.join(' ')}"/>`,
       )
       .join('')
   }
