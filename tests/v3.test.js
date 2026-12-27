@@ -62,6 +62,14 @@ test('thermodynamics: cubicEOS, virial, rxnEq', () => {
   assert.ok(eq.kWGS > 1 && eq.kSMR < -1)
 })
 
+test('virial equation gives no Z or φ where the fluid is too dense for it', () => {
+  const dense = lookup('virial', { Tr: 0.5, Prd: 2 }).values
+  assert.ok(Number.isFinite(dense.b0) && dense.z0 === null && dense.phi0 === null)
+  const { cols, rows } = globalThis.grids.virial
+  const z0 = cols.indexOf('z0')
+  assert.ok(rows.every((row) => row[z0] === null || row[z0] > 0))
+})
+
 test('heat transfer: condensation, boiling, viewExtra, shapeExtra, naturalHoriz, hilpert, metals', () => {
   const cond = lookup('condensation', { reFilm: 200, nTubes: 4 }).values
   approx(cond.tubeRatio, 4 ** -0.25, 1e-9)

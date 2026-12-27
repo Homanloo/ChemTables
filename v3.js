@@ -458,6 +458,8 @@
     ['b0', 'Simple virial term', 'B⁰'],
     ['b1', 'Acentric virial term', 'B¹'],
   ])
+  const SIMPLE_FLUID_ZC = 0.2901
+  const MIN_VIRIAL_REDUCED_VOLUME = 2
   model(
     'virial',
     0,
@@ -471,19 +473,23 @@
       const b1 = 0.139 - 0.172 / tr ** 4.2
       const z0 = 1 + (b0 * pr) / tr
       const z1 = (b1 * pr) / tr
+      const reducedVolume = (z0 * tr) / (pr * SIMPLE_FLUID_ZC)
+      if (reducedVolume < MIN_VIRIAL_REDUCED_VOLUME) return [b0, b1, null, null, null, null]
       return [b0, b1, z0, z1, exp((b0 * pr) / tr), exp((b1 * pr) / tr)]
     },
     'prSrk',
-    'Valid for low-to-moderate densities (typically Vᵣ ≥ 2). Z = Z⁽⁰⁾ + ωZ⁽¹⁾, ln φ = ln φ⁽⁰⁾ + ω ln φ⁽¹⁾.',
+    'Valid for low-to-moderate densities (Vᵣ ≥ 2). A dash means the state is too dense for this equation. Z = Z⁽⁰⁾ + ωZ⁽¹⁾, ln φ = ln φ⁽⁰⁾ + ω ln φ⁽¹⁾.',
     { compare: false },
   )
   supplements.virial = (v, _, fmt) => ({
     label: 'Acentric factor (ω)',
     initial: 0.2,
     compute: (w) =>
-      w < -0.4 || w > 1.0
-        ? 'Use ω between −0.4 and 1.0.'
-        : `Z = ${fmt(v.z0 + w * v.z1)} · φ = ${fmt(v.phi0 * v.phi1 ** w)}`,
+      v.z0 === null
+        ? 'Too dense for the virial equation. Use Peng–Robinson & SRK.'
+        : w < -0.4 || w > 1.0
+          ? 'Use ω between −0.4 and 1.0.'
+          : `Z = ${fmt(v.z0 + w * v.z1)} · φ = ${fmt(v.phi0 * v.phi1 ** w)}`,
   })
 
   // 4. Chemical Reaction Equilibrium ln K(T)
