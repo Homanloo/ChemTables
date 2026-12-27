@@ -45,7 +45,7 @@ def sat(fluid, axis):
 
 def save():
     text = json.dumps(data,ensure_ascii=False,separators=(',',':'))
-    (ROOT/'grids.js').write_text("globalThis.grids="+text+";\n", encoding='utf8')
+    (ROOT/'data/grids.js').write_text("globalThis.grids="+text+";\n", encoding='utf8')
 
 add('steam',dict(T=[0.01,*range(1,371)]),sat('Water','T'))
 def diffusion(t,p):
@@ -252,7 +252,7 @@ def validation() -> None:
                 errors[k]=max(errors[k],abs(estimate-direct[k]))
         report.append('- **'+key+'** — '+', '.join(k+' '+format(v,'.3g') for k,v in errors.items()))
     # Check JS against the independently evaluated cell-center averages.
-    js="""const {lookup}=require('./engine')
+    js="""const {lookup}=require('./js/engine')
     const cases=JSON.parse(require('fs').readFileSync(0,'utf8'))
     process.stdout.write(JSON.stringify(cases.map(([id,x])=>lookup(id,x).values)))"""
     actual=json.loads(subprocess.run(['node','-e',js],cwd=ROOT,input=json.dumps(requests),
