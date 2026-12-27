@@ -65,6 +65,8 @@ test('thermodynamics: cubicEOS, virial, rxnEq', () => {
 test('virial equation gives no Z or φ where the fluid is too dense for it', () => {
   const dense = lookup('virial', { Tr: 0.5, Prd: 2 }).values
   assert.ok(Number.isFinite(dense.b0) && dense.z0 === null && dense.phi0 === null)
+  assert.equal(lookup('virial', { Tr: 0.7, Prd: 0.2 }).values.z0, null)
+  assert.ok(lookup('virial', { Tr: 0.7, Prd: 0.09 }).values.z0 > 0.9)
   const { cols, rows } = globalThis.grids.virial
   const z0 = cols.indexOf('z0')
   assert.ok(rows.every((row) => row[z0] === null || row[z0] > 0))

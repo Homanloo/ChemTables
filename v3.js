@@ -461,6 +461,8 @@
   ])
   const SIMPLE_FLUID_ZC = 0.2901
   const MIN_VIRIAL_REDUCED_VOLUME = 2
+  // Reduced vapor pressure of the simple fluid (Lee & Kesler, 1975).
+  const simpleFluidPsat = (tr) => exp(5.92714 - 6.09648 / tr - 1.28862 * log(tr) + 0.169347 * tr ** 6)
   model(
     'virial',
     0,
@@ -475,11 +477,12 @@
       const z0 = 1 + (b0 * pr) / tr
       const z1 = (b1 * pr) / tr
       const reducedVolume = (z0 * tr) / (pr * SIMPLE_FLUID_ZC)
-      if (reducedVolume < MIN_VIRIAL_REDUCED_VOLUME) return [b0, b1, null, null, null, null]
+      const isLiquid = tr < 1 && pr > simpleFluidPsat(tr)
+      if (isLiquid || reducedVolume < MIN_VIRIAL_REDUCED_VOLUME) return [b0, b1, null, null, null, null]
       return [b0, b1, z0, z1, exp((b0 * pr) / tr), exp((b1 * pr) / tr)]
     },
     'prSrk',
-    'Valid for low-to-moderate densities (Vᵣ ≥ 2). A dash means the state is too dense for this equation. Z = Z⁽⁰⁾ + ωZ⁽¹⁾, ln φ = ln φ⁽⁰⁾ + ω ln φ⁽¹⁾.',
+    'Valid for low-to-moderate densities (Vᵣ ≥ 2). A dash means the fluid is liquid or too dense for this equation. Z = Z⁽⁰⁾ + ωZ⁽¹⁾, ln φ = ln φ⁽⁰⁾ + ω ln φ⁽¹⁾.',
     { compare: false },
   )
   supplements.virial = (v, _, fmt) => ({
@@ -487,7 +490,7 @@
     initial: 0.2,
     compute: (w) =>
       v.z0 === null
-        ? 'Too dense for the virial equation. Use Peng–Robinson & SRK.'
+        ? 'Liquid or too dense for the virial equation. Use Peng–Robinson & SRK.'
         : w < -0.4 || w > 1.0
           ? 'Use ω between −0.4 and 1.0.'
           : `Z = ${fmt(v.z0 + w * v.z1)} · φ = ${fmt(v.phi0 * v.phi1 ** w)}`,
@@ -1931,7 +1934,7 @@
     (phi, bim) => {
       const eta = (3 * (phi / Math.tanh(phi) - 1)) / (phi * phi)
       const cwp = eta * phi * phi
-      const cm = cwp / bim // observed rate per pellet volume × R / (kc CAb)
+      const cm = cwp / bim // rate per pellet volume at the bulk concentration × R / (kc CAb)
       const omega = eta / (1 + cwp / (3 * bim))
       return [cwp, cm, omega]
     },
