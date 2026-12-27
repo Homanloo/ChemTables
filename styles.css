@@ -552,6 +552,7 @@ input {
 select {
   appearance: none;
   cursor: pointer;
+  text-overflow: ellipsis;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23708191' stroke-width='1.5'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E")
     right 13px center / 15px no-repeat;
   padding-right: 36px;
@@ -1089,6 +1090,8 @@ button:disabled {
     height: 42px;
   }
   #inputs {
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
   }
   label {
@@ -1518,6 +1521,17 @@ dialog.wide {
   }
   .grid .input-column + .input-column {
     left: var(--input-column-width);
+  }
+  /* Stop on whole columns, so no value is left half hidden behind the input columns. */
+  .wrap:has(.input-column) {
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--input-column-width);
+  }
+  .wrap:has(.input-column + .input-column) {
+    scroll-padding-left: calc(2 * var(--input-column-width));
+  }
+  .grid th:not(.input-column) {
+    scroll-snap-align: start;
   }
   .grid th.input-column {
     z-index: 2;
