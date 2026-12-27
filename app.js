@@ -858,7 +858,7 @@ $('#batch').onclick = () => {
         return `<div>
           <label>${escHtml(fields[k][0])} column
             <select id="bcol-${k}" class="picker">${opts(
-              headers.map((h, ci) => [ci, `${h} (col ${ci + 1})`]),
+              headers.map((h, ci) => [ci, escHtml(`${h} (col ${ci + 1})`)]),
               mapped,
             )}</select>
           </label>
