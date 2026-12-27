@@ -18,6 +18,8 @@
   --mint: #e2f5f1;
   --focus: #15998c;
   --nav: 274px;
+  --sidebar-title-height: 0px;
+  --filter-height: 52px;
   --shadow: 0 1px 2px #0f1f2e08, 0 8px 24px -12px #0f1f2e12;
 }
 :root.dark {
@@ -233,13 +235,13 @@ nav button {
 aside {
   background: var(--card);
   border-right: 1px solid var(--line);
-  padding: 30px 16px 26px;
+  padding: 0 16px 26px;
   flex: none;
   width: var(--nav);
   height: calc(100vh - 73px);
   position: sticky;
   top: 73px;
-  overflow: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
 }
 .caps {
@@ -253,7 +255,7 @@ aside {
 }
 aside .caps {
   color: var(--muted);
-  margin: 2px 12px 16px;
+  margin: 32px 12px 8px;
 }
 .group {
   margin: 5px 0;
@@ -288,7 +290,12 @@ aside .caps {
   border-color: var(--teal);
 }
 .sidefilter {
-  margin: 0 4px 12px;
+  position: sticky;
+  top: var(--sidebar-title-height);
+  z-index: 2;
+  height: var(--filter-height);
+  padding: 8px 4px;
+  background: var(--card);
 }
 .sidefilter input {
   height: 36px;
@@ -319,6 +326,12 @@ aside .caps {
 #options button:hover,
 .item:hover {
   background: var(--light);
+}
+.group > button[aria-expanded='true'] {
+  position: sticky;
+  top: calc(var(--sidebar-title-height) + var(--filter-height));
+  z-index: 1;
+  background: var(--card);
 }
 .group > button.selected {
   background: var(--mint);
@@ -866,7 +879,7 @@ button:disabled {
 }
 @media (max-width: 1150px) {
   :root {
-    --nav: 240px;
+    --nav: 256px;
   }
   aside {
     padding-inline: 10px;
@@ -905,6 +918,16 @@ button:disabled {
   }
 }
 @media (max-width: 990px) {
+  :root {
+    --sidebar-title-height: 50px;
+  }
+  aside > .line {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: var(--sidebar-title-height);
+    background: var(--card);
+  }
   .mobile {
     display: inline-flex;
   }
@@ -924,7 +947,7 @@ button:disabled {
     z-index: 9;
     width: 280px;
     height: 100dvh;
-    padding: 20px 14px;
+    padding: 0 14px 20px;
   }
   .library aside,
   .library #shade {
@@ -1219,11 +1242,6 @@ button:disabled {
 }
 #value0.picker {
   max-width: 100%;
-}
-#tree .children {
-  max-height: 42vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
 #tree .children:before {
   left: 3px;

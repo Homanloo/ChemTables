@@ -117,6 +117,14 @@ function tree() {
     .join('')
 }
 if ($('#sideFilter')) $('#sideFilter').oninput = tree
+function revealActiveTable() {
+  const sidebar = $('aside'),
+    active = $('.children .active')
+  if (!active) return
+  const offset = active.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+  const isVisible = offset > sidebar.clientHeight / 4 && offset < sidebar.clientHeight - active.offsetHeight
+  if (!isVisible) sidebar.scrollTop += offset - sidebar.clientHeight / 2
+}
 function mark() {
   $('#save').style.display = current.id === 'local' ? 'none' : ''
   const on = saved.includes(current.id)
@@ -145,8 +153,7 @@ function selectTable(id, values = null, byPressure = false, showTab = 'results')
   openGroups = new Set([current.group])
   tree()
   mark()
-  const active = $('.children .active')
-  if (active) active.parentNode.scrollTop = Math.max(0, active.offsetTop - 100)
+  revealActiveTable()
   const [subject, img, book, url] = subjects[current.group]
   $('#subject').innerHTML = icon(img, 17) + subject
   $('h1').textContent = current.title
@@ -519,7 +526,10 @@ $('#tree').onclick = (e) => {
   else openGroups.add(n)
   tree()
 }
-$('#menu').onclick = () => document.body.classList.add('library')
+$('#menu').onclick = () => {
+  document.body.classList.add('library')
+  revealActiveTable()
+}
 $('#shade').onclick = $('#closemenu').onclick = () => document.body.classList.remove('library')
 function theme(dark) {
   document.documentElement.classList.toggle('dark', dark)
