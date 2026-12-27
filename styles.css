@@ -425,7 +425,7 @@ main {
   mask-image: linear-gradient(90deg, transparent 28%, black);
 }
 #banner:after {
-  background: url(assets/vessel.svg) right 3% center / auto 104% no-repeat;
+  background: var(--subject-image, url(assets/vessel.svg)) right 3% center / auto 104% no-repeat;
   opacity: 0.87;
   mask-image: linear-gradient(90deg, transparent 48%, black 68%);
 }
