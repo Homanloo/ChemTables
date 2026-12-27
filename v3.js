@@ -578,6 +578,18 @@
     ['qCHF', 'Zuber critical flux', 'q″max', 'MW/m²'],
     ['pctCHF', 'Fraction of CHF', '% CHF', '%'],
   ])
+  // Prandtl number of saturated liquid water every 10 °C from 90 to 270 °C (CoolProp).
+  const HOT_WATER_PR_START = 90
+  const HOT_WATER_PR_STEP = 10
+  const HOT_WATER_PR = [
+    1.964, 1.753, 1.582, 1.443, 1.329, 1.234, 1.155, 1.089, 1.033, 0.9868, 0.9484, 0.9168, 0.8911,
+    0.8708, 0.8555, 0.845, 0.8391, 0.8379, 0.8419,
+  ]
+  function hotWaterPr(t) {
+    const position = (t - HOT_WATER_PR_START) / HOT_WATER_PR_STEP
+    const i = min(Math.floor(position), HOT_WATER_PR.length - 2)
+    return HOT_WATER_PR[i] + (position - i) * (HOT_WATER_PR[i + 1] - HOT_WATER_PR[i])
+  }
   function waterBoiling(dte, p) {
     const sat = root.chem.lookup('steamP', { P: p }).values
     const tsat = sat.T
@@ -586,19 +598,15 @@
       tsat <= 110 && tsat >= 1
         ? root.chem.lookup('surface', { T: tsat }).values.sigWater / 1000
         : 0.2358 * (1 - (tsat + 273.15) / 647.096) ** 1.256 * (1 - 0.625 * (1 - (tsat + 273.15) / 647.096))
-    // Saturated liquid water properties (Pr_l, mu_l, cp_l) using water/warmWater/hotWater approximations
-    const tC = max(1, min(250, tsat))
+    // Saturated liquid water properties (Pr_l, mu_l, cp_l)
     const mu_l =
-      tC <= 99
-        ? root.chem.lookup('water', { T: tC }).values.mu / 1000
-        : 2.414e-5 * 10 ** (247.8 / (tC + 133.15))
-    const pr_l =
-      tC <= 99
-        ? root.chem.lookup('water', { T: tC }).values.Pr
-        : 0.93 * exp(-0.015 * (tC - 100)) + 0.82
+      tsat <= 99
+        ? root.chem.lookup('water', { T: tsat }).values.mu / 1000
+        : 2.414e-5 * 10 ** (247.8 / (tsat + 133.15))
+    const pr_l = tsat <= 99 ? root.chem.lookup('water', { T: tsat }).values.Pr : hotWaterPr(tsat)
     const cp_l =
-      tC <= 99
-        ? root.chem.lookup('water', { T: tC }).values.cp * 1000
+      tsat <= 99
+        ? root.chem.lookup('water', { T: tsat }).values.cp * 1000
         : if97Region1(tsat + 273.15 - 0.1, p / 1000).cp * 1000
     const g = 9.80665
     const hfg = sat.hfg * 1000

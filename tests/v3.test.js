@@ -80,6 +80,11 @@ test('heat transfer: condensation, boiling, viewExtra, shapeExtra, naturalHoriz,
   assert.ok(globalThis.grids.rohsenow.rows.length >= 15)
 })
 
+test('pool boiling flux matches Rohsenow with CoolProp liquid properties above 1 atm', () => {
+  for (const [P, flux] of [[101.325, 139.7], [500, 428.1], [1000, 679.4], [2000, 1075.2], [5000, 2098.3]])
+    approx(lookup('boiling', { dTe: 10, P }).values.qNuc, flux, flux * 0.02)
+})
+
 test('fluid mechanics: dragShapes, flowMeters, settling, npsh, minor, extended units', () => {
   const dLow = lookup('dragShapes', { Re: 1000 }).values
   const dCrisis = lookup('dragShapes', { Re: 5e5 }).values
