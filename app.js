@@ -1130,19 +1130,25 @@ if ($('#feedback'))
     }
   }
 let deferredPrompt
+// The header shows one of these on wide screens, the table library shows the other on phones.
+const installButtons = [$('#installApp'), $('#installSide')]
+function showInstall(isAvailable) {
+  installButtons.forEach((button) => (button.hidden = !isAvailable))
+}
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   deferredPrompt = e
-  if ($('#installApp')) $('#installApp').hidden = false
+  showInstall(true)
 })
-if ($('#installApp'))
-  $('#installApp').onclick = async () => {
+installButtons.forEach((button) => {
+  button.onclick = async () => {
     if (!deferredPrompt) return
     deferredPrompt.prompt()
     await deferredPrompt.userChoice
     deferredPrompt = null
-    $('#installApp').hidden = true
+    showInstall(false)
   }
+})
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('./service-worker.js').catch(() => {})
 }

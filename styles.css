@@ -1491,6 +1491,29 @@ dialog.wide {
     width: 33px;
   }
 }
+/* The phone header has no room for the install button, so it moves to the table library. */
+#installSide {
+  display: none;
+}
+@media (max-width: 700px) {
+  #installApp {
+    display: none;
+  }
+  #installSide {
+    display: flex;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .brand {
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+@media (max-width: 319px) {
+  .brand {
+    font-size: 0;
+  }
+}
 /* Keep the input columns in view while a wide table scrolls sideways. */
 @media (max-width: 700px) {
   .grid tr {
