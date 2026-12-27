@@ -100,6 +100,7 @@ test('fluid mechanics: dragShapes, flowMeters, settling, npsh, minor, extended u
   const dCrisis = lookup('dragShapes', { Re: 5e5 }).values
   assert.ok(dLow.cdSphere > 0.42 && dLow.cdSphere < 0.52 && dCrisis.cdSphere < 0.25)
   assert.ok(lookup('flowMeters', { Re: 2e5, boreRatio: 0.5 }).values.cdVenturi > 0.99)
+  assert.equal(lookup('dragShapes', { Re: 0.5 }).values.cdCyl, null)
   for (const Re of [1.5, 133]) {
     const below = lookup('dragShapes', { Re: Re * 0.999 }).values.cdDisk
     const above = lookup('dragShapes', { Re: Re * 1.001 }).values.cdDisk

@@ -958,7 +958,7 @@
     ['cdCyl', 'Cylinder (normal)', 'CD,cyl'],
     ['cdDisk', 'Thin disk (normal)', 'CD,disk'],
   ])
-  // Thin circular disk normal to flow (Clift, Grace & Weber, 1978)
+  // Thin circular disk normal to flow (Clift, Grace & Weber, 1978), constant above Re = 133
   function diskDrag(re) {
     const creeping = 64 / (PI * re)
     if (re <= 1.5) return creeping * (1 + 10 ** (-0.883 + 0.906 * log10(re) - 0.025 * log10(re) ** 2))
@@ -980,13 +980,13 @@
         (2.6 * (re / 5)) / (1 + (re / 5) ** 1.52) +
         (0.411 * (re / 2.63e5) ** -7.94) / (1 + (re / 2.63e5) ** -8) +
         (0.25 * (re / 1e6)) / (1 + re / 1e6)
-      // Morrison / White infinite cylinder normal to flow
+      // Morrison / White infinite cylinder normal to flow (valid Re > 1)
       const cdCyl =
-        1 + 10 / re ** 0.67 + (re > 1e5 ? -0.8 / (1 + (3.5e5 / re) ** 8) : 0)
+        re < 1 ? null : 1 + 10 / re ** 0.67 + (re > 1e5 ? -0.8 / (1 + (3.5e5 / re) ** 8) : 0)
       return [cdSph, cdCyl, diskDrag(re)]
     },
     'morrison drag',
-    'Morrison full-range sphere correlation (captures drag crisis near Re ≈ 3×10⁵), infinite cylinder normal to flow, and thin disk normal to flow.',
+    'Morrison full-range sphere correlation (captures drag crisis near Re ≈ 3×10⁵), infinite cylinder normal to flow (Re > 1), and thin disk normal to flow.',
     { logAxes: ['Re'], compare: true },
   )
 
