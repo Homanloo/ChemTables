@@ -16,6 +16,8 @@ const families = {
   wet: [0, 20, 40, 60, 80, 100],
 }
 const CURVE_SAMPLES = 300
+const MIN_BREAK_PIXELS = 12
+const BREAK_SEARCH_STEPS = 30
 // Direct equations are also evaluated between the stored points, so their curves stay smooth.
 function samplePoints(stored, logarithmic) {
   const steps = grid.evaluate ? Math.ceil(CURVE_SAMPLES / (stored.length - 1)) : 1
@@ -138,14 +140,28 @@ function drawChart(axisName, mode) {
     const a = Y(v)
     lines += `<path d="M${left} ${a}H${right}" stroke="var(--line)"/><text x="${left - 9}" y="${a + 4}" text-anchor="end">${tick(v)}</text>`
   }
+  // A jump that does not shrink while its two points close in is a real break, such as a phase change.
+  function isBreak(s, i) {
+    let [start, end] = [points[i - 1], points[i]],
+      [yStart, yEnd] = [s.data[i - 1], s.data[i]]
+    if (!grid.evaluate || yStart === null || yEnd === null) return false
+    const jump = Math.abs(Y(yEnd) - Y(yStart))
+    if (jump < MIN_BREAK_PIXELS) return false
+    for (let step = 0; step < BREAK_SEARCH_STEPS; step++) {
+      const middle = (start + end) / 2,
+        y = evalAt(middle, s)
+      if (y === null) return true
+      if (Math.abs(y - yStart) > Math.abs(y - yEnd)) [end, yEnd] = [middle, y]
+      else [start, yStart] = [middle, y]
+    }
+    return Math.abs(Y(yEnd) - Y(yStart)) > jump / 2
+  }
   function curve(s) {
     const paths = [[]]
-    let prev = null
     points.forEach((v, i) => {
       const y = s.data[i]
-      if (y === null || (id === 'lk' && i && Math.abs(Y(y) - Y(prev)) > 120)) paths.push([])
+      if (y === null || (i && isBreak(s, i))) paths.push([])
       if (y !== null) paths.at(-1).push(X(v).toFixed(2) + ',' + Y(y).toFixed(2))
-      prev = y
     })
     return paths
       .map(
