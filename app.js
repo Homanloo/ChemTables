@@ -1010,6 +1010,7 @@ $('#batch').onclick = () => {
     }
   }
 }
+if ($('#batchSide')) $('#batchSide').onclick = () => $('#batch').click()
 $('#inverse').onclick = () => {
   const axes = Object.keys(grid.axes)
   show(

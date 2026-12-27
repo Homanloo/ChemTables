@@ -1421,6 +1421,14 @@ dialog.wide {
   color: #c2410c;
   font-weight: 600;
 }
+#batch {
+  color: var(--teal);
+  font-weight: 600;
+}
+#batchSide {
+  color: var(--teal);
+  font-weight: 600;
+}
 @media (max-width: 550px) {
   #batch {
     font-size: 11px;
