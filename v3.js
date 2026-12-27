@@ -1101,6 +1101,32 @@
   })
 
   // 16. Expanded Minor Losses (9 -> 22 fittings/valves/entrances)
+  const REFERENCE_FRICTION_FACTOR = 0.02
+  // Name, equivalent length Le/D, and a geometric KL for entries that do not depend on friction.
+  const fittings = [
+    ['Elbow · 90° standard', 30, null],
+    ['Elbow · 90° long radius', 16, null],
+    ['Elbow · 45° standard', 16, null],
+    ['Return bend · 180° close', 50, null],
+    ['Tee · flow through run', 20, null],
+    ['Tee · flow through branch', 60, null],
+    ['Globe valve · fully open', 340, null],
+    ['Angle valve · fully open', 150, null],
+    ['Gate valve · fully open', 8, null],
+    ['Gate valve · 3/4 open', 35, null],
+    ['Gate valve · 1/2 open', 160, null],
+    ['Gate valve · 1/4 open', 900, null],
+    ['Ball valve · fully open', 3, null],
+    ['Butterfly valve · fully open', 45, null],
+    ['Swing check valve', 100, null],
+    ['Foot valve with strainer', 420, null],
+    ['Pipe entrance · sharp-edged', null, 0.5],
+    ['Pipe entrance · slightly rounded', null, 0.25],
+    ['Pipe entrance · well-rounded', null, 0.04],
+    ['Pipe entrance · inward projecting (Borda)', null, 0.78],
+    ['Pipe exit (submerged)', null, 1.0],
+    ['Sudden expansion (d/D = 0.5)', null, 0.5625],
+  ]
   dataset(
     'minor',
     2,
@@ -1110,35 +1136,24 @@
       ['led', 'Equivalent length', 'Le/D'],
       ['kl', 'Loss coeff (at fD=0.02)', 'KL'],
     ],
-    [
-      ['Elbow · 90° standard', 30, null],
-      ['Elbow · 90° long radius', 16, null],
-      ['Elbow · 45° standard', 16, null],
-      ['Return bend · 180° close', 50, null],
-      ['Tee · flow through run', 20, null],
-      ['Tee · flow through branch', 60, null],
-      ['Globe valve · fully open', 340, null],
-      ['Angle valve · fully open', 150, null],
-      ['Gate valve · fully open', 8, null],
-      ['Gate valve · 3/4 open', 35, null],
-      ['Gate valve · 1/2 open', 160, null],
-      ['Gate valve · 1/4 open', 900, null],
-      ['Ball valve · fully open', 3, null],
-      ['Butterfly valve · fully open', 45, null],
-      ['Swing check valve', 100, null],
-      ['Foot valve with strainer', 420, null],
-      ['Pipe entrance · sharp-edged', null, 0.5],
-      ['Pipe entrance · slightly rounded', null, 0.25],
-      ['Pipe entrance · well-rounded', null, 0.04],
-      ['Pipe entrance · inward projecting (Borda)', null, 0.78],
-      ['Pipe exit (submerged)', null, 1.0],
-      ['Sudden expansion (d/D = 0.5)', null, 0.5625],
-    ].map(([name, led, klFixed]) =>
-      led !== null ? [name, led, led * 0.02] : [name, klFixed / 0.02, klFixed],
+    fittings.map(([name, led, klFixed]) =>
+      led !== null
+        ? [name, led, led * REFERENCE_FRICTION_FACTOR]
+        : [name, klFixed / REFERENCE_FRICTION_FACTOR, klFixed],
     ),
     'loss',
     'Fittings & valves use KL = fD × Le/D (table shows fD = 0.02; adjust fD below). Entrances/exits have fixed geometric KL.',
   )
+  supplements.minor = (v, inputs, fmt) => {
+    const [, equivalentLength] = fittings[inputs.minorID]
+    if (equivalentLength === null) return null
+    return {
+      label: 'Darcy friction factor',
+      initial: REFERENCE_FRICTION_FACTOR,
+      compute: (friction) =>
+        friction > 0 ? 'KL = ' + fmt(friction * equivalentLength) : 'Use a positive friction factor.',
+    }
+  }
 
   // =========================================================================
   // D. MASS TRANSFER (Group 3)

@@ -99,6 +99,16 @@ test('fluid mechanics: dragShapes, flowMeters, settling, npsh, minor, extended u
   approx(convert(100, 'Btu/(h·ft²·°F)', 'W/(m²·K)'), 567.826334, 1e-4)
 })
 
+test('only fittings with an equivalent length scale with the friction factor', () => {
+  const supplementFor = (name) => {
+    const minorID = globalThis.grids.minor.categories.indexOf(name)
+    return globalThis.v3Supplements.minor(lookup('minor', { minorID }).values, { minorID }, String)
+  }
+  assert.equal(supplementFor('Pipe entrance · sharp-edged'), null)
+  assert.equal(supplementFor('Pipe exit (submerged)'), null)
+  assert.equal(supplementFor('Elbow · 90° standard').compute(0.03), 'KL = ' + 0.03 * 30)
+})
+
 test('mass transfer & balances: gpdc, gasPairD, wettedWall, henryPolar, packing, dryingAir, heatSolution, combustion', () => {
   const g1 = lookup('gpdc', { flv: 0.1 }).values
   const g2 = lookup('gpdc', { flv: 1.0 }).values
