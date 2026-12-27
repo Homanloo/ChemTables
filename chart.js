@@ -30,11 +30,12 @@ function drawChart(axisName, mode) {
   mode = mode || (compare ? 'compare' : family ? 'family' : 'single')
   if (mode === 'family' && !family) mode = 'single'
   const logX =
-    (min > 0 && (grid.logAxes?.includes(x) || max / min >= 100)) ||
-    x === 'Re' ||
-    x === 'Bi' ||
-    x === 'lt' ||
-    (x === 'P' && max / min > 100)
+    unitName(x) !== '°C' &&
+    ((min > 0 && (grid.logAxes?.includes(x) || max / min >= 100)) ||
+      x === 'Re' ||
+      x === 'Bi' ||
+      x === 'lt' ||
+      (x === 'P' && max / min > 100))
   const logY =
     property === 'f' ||
     property === 'ff' ||
