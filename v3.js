@@ -84,12 +84,13 @@
   }
 
   Object.assign(refs, {
+    if97: ['IAPWS-IF97 · Water and steam', 'https://iapws.org/technical-guidance/release/IF97-Rev'],
     prSrk: ['Peng–Robinson & SRK · Smith, Van Ness, Abbott & Swihart', 'https://www.mheducation.com/highered/product/Introduction-to-Chemical-Engineering-Thermodynamics-Smith.html'],
     incropera: ['Incropera & DeWitt · Fundamentals of Heat and Mass Transfer', 'https://www.wiley.com/en-us/Fundamentals+of+Heat+and+Mass+Transfer%2C+8th+Edition-p-9781119353881'],
     tema: ['TEMA Fouling & U · Engineering ToolBox', 'https://www.engineeringtoolbox.com/heat-transfer-coefficients-exchangers-d_450.html'],
     morrison: ['Sphere & Cylinder Drag · Morrison (2013)', 'https://pages.mtu.edu/~fmorriso/DataCorrelationForSphereDrag2016.pdf'],
     iso5167: ['ISO 5167 Flow Meters · Fluids', 'https://fluids.readthedocs.io/fluids.flow_meter.html'],
-    gpdcRef: ['GPDC Flooding · Perry’s / Treybal', 'https://www.cheresources.com/content/articles/mass-transfer/packed-column-design'],
+    gpdcRef: ['Packed column flooding · Buffalo CE407', 'https://wwwcourses.sens.buffalo.edu/ce407/notes/ce407_notes_Lecture22.pdf'],
     sander: ['Henry’s Law Constants · Sander (2023)', 'https://webbook.nist.gov/chemistry/'],
     felderB: ['Felder, Rousseau & Bullard · Appendix B', 'https://chme.nmsu.edu/academics/courses/chme-102.html'],
     mcwilliams: ['DePriester K-Values · McWilliams (1973)', 'https://cheme.stanford.edu/'],
@@ -366,7 +367,7 @@
     [250, 3000],
     'v rho h u s cp tsat',
     waterSteamLookup,
-    'cp',
+    'if97',
     'Direct IAPWS-IF97 evaluation (Regions 1, 2, 3 & 4) across 5–600 °C and 50 kPa–30 MPa. Returns dashes on the saturation line (within 0.05 °C of Tsat) and at the critical point (373.95 °C, 22.064 MPa).',
     { logAxes: ['P'] },
   )
