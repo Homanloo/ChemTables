@@ -38,12 +38,17 @@ test('waterSteam bridges all former dead gaps accurately vs IAPWS-95 benchmarks'
   // Former gap 3: (310 C, 8000 kPa) -> IAPWS-95 h = 2833.4 kJ/kg
   const s3 = lookup('waterSteam', { T: 310, P: 8000 }).values
   assert.ok(Math.abs(s3.h - 2833.4) / 2833.4 < 0.005, `h=${s3.h}`)
-  // NISTIR 5078 compressed water (100 C, 8000 kPa) -> h = 425.11 kJ/kg
+  // NISTIR 5078 compressed water (100 C, 8000 kPa) -> IAPWS-95 425.11 kJ/kg, IAPWS-IF97 425.04 kJ/kg
   const s4 = lookup('waterSteam', { T: 100, P: 8000 }).values
-  approx(s4.h, 425.11, 0.05)
+  approx(s4.h, 425.11, 0.15)
   // Low-pressure liquid (50 C, 70 kPa)
   const s5 = lookup('waterSteam', { T: 50, P: 70 }).values
   approx(s5.h, 209.3, 0.2)
+  // Supercritical (500 C, 25000 kPa) and near-critical dense vapor (370 C, 21000 kPa)
+  const s6 = lookup('waterSteam', { T: 500, P: 25000 }).values
+  approx(s6.h, 3165.91, 0.5)
+  const s7 = lookup('waterSteam', { T: 370, P: 21000 }).values
+  approx(s7.cp, 74.15, 1.0)
   // Near-saturation throws outside-domain error rather than bogus phase-crossing
   assert.throws(() => lookup('waterSteam', { T: 99.974, P: 101.325 }))
 })

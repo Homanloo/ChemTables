@@ -6,7 +6,7 @@
 
 An offline-ready **Progressive Web App (PWA)** and chemical engineering reference for coursework and design checks. Look up, interpolate, invert, and plot physical properties, thermodynamic equations of state, heat/mass transfer correlations, unit operations, reactor models, and process control charts with traceable textbook sources.
 
-**167 visible tools across eight subjects (182 registered grids) · 85+ direct equation models · 25+ curated reference tables · Light & Dark mode · Installable PWA**
+**167 visible tools across eight subjects (182 registered grids) · 78 visible direct equation tools (86 engine models including legacy aliases) · Exact IAPWS-IF97 water & steam engine · 25+ curated reference tables · Light & Dark mode · Installable PWA**
 
 ![ChemTables Light Mode](docs/preview-light.png)
 
@@ -17,7 +17,7 @@ An offline-ready **Progressive Web App (PWA)** and chemical engineering referenc
 - **Eight core ChE subjects:** Thermodynamics, Heat Transfer, Fluid Mechanics, Mass Transfer, Material & Energy Balances, Unit Operations, Reaction Engineering, and Process Control.
 - **Exact + Interpolated Lookups:** Direct analytical/numerical evaluation alongside 1D/2D linear and logarithmic-axis grid interpolation (with full row & weight transparency).
 - **Inverse Lookup:** Solve for a missing input variable from any target output with automatic bracketed multi-root detection.
-- **Interactive Charts & Export:** Plot single curves, property comparisons, or parameter families; export clean **SVG / PNG** charts for lab reports or download **CSV** tables.
+- **Interactive Charts & Export:** Plot single curves, property comparisons, or parameter families; export report-ready **SVG / PNG** charts (with embedded color legends, fixed conditions & operating points) or download **CSV** tables.
 - **Shareable State Links & Custom Data:** Copy a deep link to any table and input state, or paste your own CSV/Excel grid under *Use my own table*.
 - **Installable Offline App (PWA):** Works offline on desktop, Android, and iOS via `manifest.webmanifest` and `service-worker.js`, or open the standalone single-file `ChemTables-v3.html`.
 
@@ -26,7 +26,7 @@ An offline-ready **Progressive Web App (PWA)** and chemical engineering referenc
 | Table | Inputs | Expected display |
 | --- | --- | --- |
 | Saturated Water & Steam | 100 °C | 101.418 kPa, 419.166 and 2675.57 kJ/kg for liquid and vapor enthalpy |
-| Water & Steam (Unified) | 250 °C and 3000 kPa | 2855.61 kJ/kg (bridges former window gaps seamlessly) |
+| Water & Steam (Unified) | 250 °C and 3000 kPa | 2856.55 kJ/kg (IAPWS-IF97 Regions 1–4 across 50 kPa–30 MPa) |
 | Superheated Steam | 312.5 °C and 502.5 kPa | 3090.34 kJ/kg from four equally weighted states |
 | Psychrometric Chart | 25 °C and 50% RH | 0.00992574 kg water per kg dry air |
 | Heisler Charts | Fo = 1 and Bi = 1 | Plane wall center temperature ratio 0.533859 |
@@ -55,8 +55,9 @@ This repository includes `.github/workflows/deploy.yml`:
 
 Notice a discrepancy against a textbook edition or want to suggest a missing table? Please open an issue using the included templates under **Issues** (*Bug Report* or *Table Request*), attaching the snapshot from **Report issue / feedback** in the sidebar.
 
-## Licenses & Provenance
+## Licenses, Intended Use & Provenance
 
+- **Intended Use:** ChemTables is built for chemical engineering education, coursework, lab reports, and preliminary engineering checks. For critical safety or detailed plant design, verify against primary standards, printed reference editions, or licensed process simulators.
 - Code is released under the [MIT License](LICENSE).
 - See [the coverage matrix](COVERAGE.md), [references and scope](REFERENCES.md), and [off-grid validation](VALIDATION.md).
 - Third-party font and upstream dataset licenses are included under `assets/` ([Inter SIL OFL](assets/Inter-OFL.txt), [CoolProp](assets/CoolProp-LICENSE.txt), [Chemicals](assets/chemicals-LICENSE.txt), [Fluids](assets/fluids-LICENSE.txt), [ht](assets/ht-LICENSE.txt), [Thermo](assets/thermo-LICENSE.txt), [ChemSep](assets/ChemSep-LICENSE.txt)).

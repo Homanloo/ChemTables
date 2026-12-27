@@ -103,99 +103,271 @@
   // A. THERMODYNAMICS (Group 0)
   // =========================================================================
 
-  // 1. Unified Water & Steam (0.05-30 MPa, 5-600 C) bridging all v2 windows without dead gaps
+  // 1. Unified Water & Steam via exact IAPWS-IF97 (Regions 1, 2, 3, 4 & B23)
   fields([['tsat', 'Saturation temperature', 'Tsat', '°C']])
-  function inBox(id, t, p) {
-    const g = root.grids[id]
-    return t >= g.axes.T[0] - 1e-9 && t <= g.axes.T.at(-1) + 1e-9 && p >= g.axes.P[0] - 1e-9 && p <= g.axes.P.at(-1) + 1e-9
+  const IF97_R = 0.461526,
+    IF97_TC = 647.096,
+    IF97_PC = 22.064,
+    IF97_RHOC = 322
+  const R4_N = [
+    0, 0.11670521452767e4, -0.72421316703206e6, -0.17073846940092e2, 0.1202082470247e5,
+    -0.32325550322333e7, 0.1491510861353e2, -0.48232657361591e4, 0.40511340542057e6,
+    -0.23855557567849, 0.65017534844798e3,
+  ]
+  const R1_I = [0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,3,3,3,4,4,4,5,8,8,21,23,29,30,31,32]
+  const R1_J = [-2,-1,0,1,2,3,4,5,-9,-7,-1,0,1,3,-3,0,1,3,17,-4,0,6,-5,-2,10,-8,-11,-6,-29,-31,-38,-39,-40,-41]
+  const R1_N = [
+    0.14632971213167, -0.84548187169114, -3.756360367204, 3.3855169168385, -0.95791963387872,
+    0.15772038513228, -0.016616417199501, 0.00081214629983568, 0.00028319080123804,
+    -0.00060706301565874, -0.018990068218419, -0.032529748770505, -0.021841717175414,
+    -5.283835796993e-5, -0.00047184321073267, -0.00030001780793026, 4.7661393906987e-5,
+    -4.4141845330846e-6, -7.2694996297594e-16, -3.1679644845054e-5, -2.8270797985312e-6,
+    -8.5205128120103e-10, -2.2425281908e-6, -6.5171222895601e-7, -1.4341729937924e-13,
+    -4.0516996860117e-7, -1.2734301741641e-9, -1.7424871230634e-10, -6.8762131295531e-19,
+    1.4478307828521e-20, 2.6335781662795e-23, -1.1947622640071e-23, 1.8228094581404e-24,
+    -9.3537087292458e-26,
+  ]
+  const R2_J0 = [0, 1, -5, -4, -3, -2, -1, 2, 3]
+  const R2_N0 = [
+    -9.6927686500217, 10.086655968018, -0.005608791128302, 0.071452738081455, -0.40710498223928,
+    1.4240819171444, -4.383951131945, -0.28408632460772, 0.021268463753307,
+  ]
+  const R2_I = [1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,5,6,6,6,7,7,7,8,8,9,10,10,10,16,16,18,20,20,20,21,22,23,24,24,24]
+  const R2_J = [0,1,2,3,6,1,2,4,7,36,0,1,3,6,35,1,2,3,7,3,16,35,0,11,25,8,36,13,4,10,14,29,50,57,20,35,48,21,53,39,26,40,58]
+  const R2_N = [
+    -0.0017731742473213, -0.017834862292358, -0.045996013696365, -0.057581259083432,
+    -0.05032527872793, -3.3032641670203e-5, -0.00018948987516315, -0.0039392777243355,
+    -0.043797295650573, -2.6674547914087e-5, 2.0481737692309e-8, 4.3870667284435e-7,
+    -3.227767723857e-5, -0.0015033924542148, -0.040668253562649, -7.8847309559367e-10,
+    1.2790717852285e-8, 4.8225372718507e-7, 2.2922076337661e-6, -1.6714766451061e-11,
+    -0.0021171472321355, -23.895741934104, -5.905956432427e-18, -1.2621808899101e-6,
+    -0.038946842435739, 1.1256211360459e-11, -8.2311340897998, 1.9809712802088e-8,
+    1.0406965210174e-19, -1.0234747095929e-13, -1.0018179379511e-9, -8.0882908646985e-11,
+    0.10693031879409, -0.33662250574171, 8.9185845355421e-25, 3.0629316876232e-13,
+    -4.2002467698208e-6, -5.9056029685639e-26, 3.7826947613457e-6, -1.2768608934681e-15,
+    7.3087610595061e-29, 5.5414715350778e-17, -9.436970724121e-7,
+  ]
+  const R3_N0 = 1.0658070028513
+  const R3_I = [0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,5,5,5,6,6,6,7,8,9,9,10,10,11]
+  const R3_J = [0,1,2,7,10,12,23,2,6,15,17,0,2,6,7,22,26,0,2,4,16,26,0,2,4,26,1,3,26,0,2,26,2,26,2,26,0,1,26]
+  const R3_N = [
+    -15.732845290239, 20.944396974307, -7.6867707878716, 2.6185947787954, -2.808078114862,
+    1.2053369696517, -0.0084566812812502, -1.2654315477714, -1.1524407806681, 0.88521043984318,
+    -0.64207765181607, 0.38493460186671, -0.85214708824206, 4.8972281541877, -3.0502617256965,
+    0.039420536879154, 0.12558408424308, -0.2799932969871, 1.389979956946, -2.018991502357,
+    -0.0082147637173963, -0.47596035734923, 0.0439840744735, -0.44476435428739, 0.90572070719733,
+    0.70522450087967, 0.10770512626332, -0.32913623258954, -0.50871062041158, -0.022175400873096,
+    0.094260751665092, 0.16436278447961, -0.013503372241348, -0.014834345352472,
+    0.00057922953628084, 0.0032308904703711, 8.0964802996215e-5, -0.00016557679795037,
+    -4.4923899061815e-5,
+  ]
+  function if97Psat(T) {
+    const th = T + R4_N[9] / (T - R4_N[10])
+    const A = th * th + R4_N[1] * th + R4_N[2]
+    const B = R4_N[3] * th * th + R4_N[4] * th + R4_N[5]
+    const C = R4_N[6] * th * th + R4_N[7] * th + R4_N[8]
+    return ((2 * C) / (-B + sqrt(B * B - 4 * A * C))) ** 4
   }
-  function clampToBox(id, t, p) {
-    const g = root.grids[id]
+  function if97Tsat(P) {
+    const b = P ** 0.25
+    const E = b * b + R4_N[3] * b + R4_N[6]
+    const F = R4_N[1] * b * b + R4_N[4] * b + R4_N[7]
+    const G = R4_N[2] * b * b + R4_N[5] * b + R4_N[8]
+    const D = (2 * G) / (-F - sqrt(F * F - 4 * E * G))
+    return (R4_N[10] + D - sqrt((R4_N[10] + D) ** 2 - 4 * (R4_N[9] + R4_N[10] * D))) / 2
+  }
+  function if97PB23(T) {
+    return 0.34805185628969e3 - 0.11671859879975e1 * T + 0.10192970039326e-2 * T * T
+  }
+  function if97Region1(T, P) {
+    const pr = P / 16.53,
+      tr = 1386 / T,
+      dp = 7.1 - pr,
+      dt = tr - 1.222
+    let g = 0,
+      gp = 0,
+      gt = 0,
+      gtt = 0
+    for (let k = 0; k < 34; k++) {
+      const n = R1_N[k],
+        i = R1_I[k],
+        j = R1_J[k]
+      const t = n * dp ** i * dt ** j
+      g += t
+      if (i) gp -= (t * i) / dp
+      if (j) gt += (t * j) / dt
+      if (j && j - 1) gtt += (t * j * (j - 1)) / (dt * dt)
+    }
+    const v = (pr * gp * IF97_R * T) / (P * 1000)
+    const h = tr * gt * IF97_R * T
     return {
-      T: min(g.axes.T.at(-1), max(g.axes.T[0], t)),
-      P: min(g.axes.P.at(-1), max(g.axes.P[0], p)),
+      v,
+      rho: 1 / v,
+      h,
+      u: h - P * 1000 * v,
+      s: IF97_R * (tr * gt - g),
+      cp: -IF97_R * tr * tr * gtt,
     }
   }
-  function lagrange3(x, x0, y0, x1, y1, x2, y2) {
-    const L0 = ((x - x1) * (x - x2)) / ((x0 - x1) * (x0 - x2))
-    const L1 = ((x - x0) * (x - x2)) / ((x1 - x0) * (x1 - x2))
-    const L2 = ((x - x0) * (x - x1)) / ((x2 - x0) * (x2 - x1))
-    return L0 * y0 + L1 * y1 + L2 * y2
+  function if97Region2(T, P) {
+    const pr = P,
+      tr = 540 / T,
+      dt = tr - 0.5
+    let g0 = log(pr),
+      g0t = 0,
+      g0tt = 0
+    for (let k = 0; k < 9; k++) {
+      const n = R2_N0[k],
+        j = R2_J0[k]
+      const t = n * tr ** j
+      g0 += t
+      if (j) g0t += (t * j) / tr
+      if (j && j - 1) g0tt += (t * j * (j - 1)) / (tr * tr)
+    }
+    let gr = 0,
+      grp = 0,
+      grt = 0,
+      grtt = 0
+    for (let k = 0; k < 43; k++) {
+      const n = R2_N[k],
+        i = R2_I[k],
+        j = R2_J[k]
+      const t = n * pr ** i * dt ** j
+      gr += t
+      grp += (t * i) / pr
+      if (j) grt += (t * j) / dt
+      if (j && j - 1) grtt += (t * j * (j - 1)) / (dt * dt)
+    }
+    const v = (pr * (1 / pr + grp) * IF97_R * T) / (P * 1000)
+    const h = tr * (g0t + grt) * IF97_R * T
+    return {
+      v,
+      rho: 1 / v,
+      h,
+      u: h - P * 1000 * v,
+      s: IF97_R * (tr * (g0t + grt) - (g0 + gr)),
+      cp: -IF97_R * tr * tr * (g0tt + grtt),
+    }
   }
-  function lagrange3Deriv(x, x0, y0, x1, y1, x2, y2) {
-    const d0 = (2 * x - x1 - x2) / ((x0 - x1) * (x0 - x2))
-    const d1 = (2 * x - x0 - x2) / ((x1 - x0) * (x1 - x2))
-    const d2 = (2 * x - x0 - x1) / ((x2 - x0) * (x2 - x1))
-    return d0 * y0 + d1 * y1 + d2 * y2
-  }
-  const steamCols = ['v', 'rho', 'h', 'u', 's', 'cp']
-  function waterSteamLookup(t, p) {
-    const sat = p <= 21000 ? root.chem.lookup('steamP', { P: p }).values : null
-    const tsat = sat ? sat.T : null
-    if (tsat !== null && abs(t - tsat) < 0.05) return Array(7).fill(null)
-    if (p > 21000 && t > 300 && t < 400) return Array(7).fill(null)
-
-    const order =
-      tsat === null || t < tsat
-        ? ['hotWater', 'warmWater', 'coldWater', 'compressed']
-        : ['powerSteam', 'highSteam', 'midSteam', 'super', 'lowSteam']
-
-    for (const id of order) {
-      if (inBox(id, t, p)) {
-        const res = root.chem.lookup(id, clampToBox(id, t, p)).values
-        return [...steamCols.map((c) => res[c]), tsat]
+  function if97Region3Eval(rho, T) {
+    const d = rho / IF97_RHOC,
+      tr = IF97_TC / T
+    let g = R3_N0 * log(d),
+      gd = R3_N0 / d,
+      gdd = -R3_N0 / (d * d),
+      gt = 0,
+      gtt = 0,
+      gdt = 0
+    for (let k = 0; k < 39; k++) {
+      const n = R3_N[k],
+        i = R3_I[k],
+        j = R3_J[k]
+      const t = n * d ** i * tr ** j
+      g += t
+      if (i) {
+        gd += (t * i) / d
+        if (i - 1) gdd += (t * i * (i - 1)) / (d * d)
+        if (j) gdt += (t * i * j) / (d * tr)
+      }
+      if (j) {
+        gt += (t * j) / tr
+        if (j - 1) gtt += (t * j * (j - 1)) / (tr * tr)
       }
     }
-    if (!sat) return Array(7).fill(null)
-    // Liquid below 100 kPa (50-100 kPa, T < Tsat)
-    if (tsat !== null && t < tsat && p < 100 && t <= 95) {
-      const ref = root.chem.lookup('coldWater', { T: t, P: 100 }).values
-      const dh = ref.v * (p - 100)
-      return [ref.v, ref.rho, ref.h + dh, ref.u, ref.s, ref.cp, tsat]
+    const P = (d * gd * IF97_R * T * rho) / 1000
+    const dPdrho = (IF97_R * T * (2 * d * gd + d * d * gdd)) / 1000
+    const h = IF97_R * T * (tr * gt + d * gd)
+    const v = 1 / rho
+    return {
+      P,
+      dPdrho,
+      v,
+      rho,
+      h,
+      u: IF97_R * T * tr * gt,
+      s: IF97_R * (tr * gt - g),
+      cp: IF97_R * (-tr * tr * gtt + (d * gd - d * tr * gdt) ** 2 / (2 * d * gd + d * d * gdd)),
     }
-    // Isobaric 3-point quadratic bridge across near-saturation strip
-    const isLiq = tsat !== null && t < tsat
-    const winId = isLiq
-      ? p <= 1100
-        ? 'coldWater'
-        : p <= 4000
-          ? 'compressed'
-          : p <= 9000
-            ? 'warmWater'
-            : 'hotWater'
-      : p <= 115
-        ? 'lowSteam'
-        : p <= 1500
-          ? 'super'
-          : p <= 5000
-            ? 'midSteam'
-            : p <= 15000
-              ? 'highSteam'
-              : 'powerSteam'
-    const g = root.grids[winId]
-    const pClamped = min(g.axes.P.at(-1), max(g.axes.P[0], p))
-    const t1 = isLiq ? g.axes.T.at(-1) : g.axes.T[0]
-    const t2 = isLiq ? max(g.axes.T[0], t1 - 25) : min(g.axes.T.at(-1), t1 + 25)
-    const v1 = root.chem.lookup(winId, { T: t1, P: pClamped }).values
-    const v2 = root.chem.lookup(winId, { T: t2, P: pClamped }).values
-    const suf = isLiq ? 'f' : 'g'
-    const out = ['v', 'rho', 'h', 'u', 's'].map((c) =>
-      lagrange3(t, tsat, sat[c + suf], t1, v1[c], t2, v2[c]),
-    )
-    const cpEst = lagrange3Deriv(t, tsat, sat['h' + suf], t1, v1.h, t2, v2.h)
-    return [...out, cpEst, tsat]
+  }
+  function if97Region3(T, P) {
+    let lo, hi
+    if (T >= IF97_TC || P >= IF97_PC) {
+      lo = 1
+      hi = 800
+    } else if (P >= if97Psat(T)) {
+      // Liquid branch: scan downward from deep compressed liquid while on stable branch
+      hi = 760
+      lo = IF97_RHOC
+      let prevR = hi,
+        prevP = if97Region3Eval(hi, T).P
+      for (let r = hi - 2; r >= 250; r -= 2) {
+        const cur = if97Region3Eval(r, T)
+        if (cur.dPdrho <= 0) break
+        if (cur.P <= P && prevP >= P) {
+          lo = r
+          hi = prevR
+          break
+        }
+        prevR = r
+        prevP = cur.P
+      }
+    } else {
+      // Dense vapor branch: scan upward from low-density gas while on stable branch
+      lo = 40
+      hi = IF97_RHOC
+      let prevR = lo,
+        prevP = if97Region3Eval(lo, T).P
+      for (let r = lo + 2; r <= 360; r += 2) {
+        const cur = if97Region3Eval(r, T)
+        if (cur.dPdrho <= 0) break
+        if (cur.P >= P && prevP <= P) {
+          lo = prevR
+          hi = r
+          break
+        }
+        prevR = r
+        prevP = cur.P
+      }
+    }
+    let rho = 0.5 * (lo + hi)
+    for (let k = 0; k < 60; k++) {
+      const ev = if97Region3Eval(rho, T)
+      const err = ev.P - P
+      if (abs(err) <= 1e-11 * P) return ev
+      if (err < 0) lo = rho
+      else hi = rho
+      const next = ev.dPdrho > 0 ? rho - err / ev.dPdrho : 0.5 * (lo + hi)
+      rho = next > lo && next < hi ? next : 0.5 * (lo + hi)
+    }
+    return if97Region3Eval(rho, T)
+  }
+  function waterSteamLookup(t, p) {
+    const T = t + 273.15,
+      P = p / 1000
+    const tsat = P <= IF97_PC ? if97Tsat(P) - 273.15 : null
+    if (tsat !== null && abs(t - tsat) < 0.05) return Array(7).fill(null)
+    if (abs(T - IF97_TC) < 0.15 && abs(P - IF97_PC) < 0.015) return Array(7).fill(null)
+    let res
+    if (T <= 623.15) {
+      res = tsat === null || t < tsat ? if97Region1(T, P) : if97Region2(T, P)
+    } else if (P <= if97PB23(T)) {
+      res = if97Region2(T, P)
+    } else {
+      res = if97Region3(T, P)
+    }
+    return [res.v, res.rho, res.h, res.u, res.s, res.cp, tsat]
   }
   model(
     'waterSteam',
     0,
     'Water & Steam (Unified)',
-    'Single-phase liquid, vapor and supercritical water from 50 kPa to 30 MPa without window gaps.',
+    'Single-phase liquid, vapor and supercritical water from 50 kPa to 30 MPa via IAPWS-IF97.',
     { T: span(5, 600, 119), P: geom(50, 30000, 80) },
     [250, 3000],
     'v rho h u s cp tsat',
     waterSteamLookup,
     'cp',
-    'Routes directly into CoolProp HEOS grids and bridges near-saturation strips isobarically. Returns dashes on the saturation line (within 0.05 °C of Tsat) and in the near-critical region above 21 MPa (300–400 °C).',
+    'Direct IAPWS-IF97 evaluation (Regions 1, 2, 3 & 4) across 5–600 °C and 50 kPa–30 MPa. Returns dashes on the saturation line (within 0.05 °C of Tsat) and at the critical point (373.95 °C, 22.064 MPa).',
     { logAxes: ['P'] },
   )
 
@@ -323,14 +495,14 @@
     ['kSMR', 'CH₄ + H₂O ⇌ CO + 3H₂', 'ln K₅'],
     ['kEtOH', 'C₂H₅OH ⇌ C₂H₄ + H₂O', 'ln K₆'],
   ])
-  // Standard ΔG°_298 (J/mol), ΔH°_298 (J/mol), and Δ(Cp/R) polynomials [dA, dB, dC, dD] from Smith-Van Ness
+  // Standard ΔG°_298 (J/mol), ΔH°_298 (J/mol), and Δ(Cp/R) polynomials [dA, dB, dC, dD] from Smith-Van Ness Tables C.1 & C.4
   const rxnData = [
-    [-16450, -46110, -2.238, 1.972e-3, 0, 0.305e5], // NH3 synth (per mol NH3)
-    [-28618, -41166, 0.391, -1.391e-3, 0.376e-6, -0.354e5], // WGS
-    [-70866, -98890, -0.844, 0.65e-3, 0, -0.39e5], // SO2 ox
-    [-25350, -90600, -4.45, 3.8e-3, 0, 0], // MeOH
-    [142070, 206120, 4.92, -3.5e-3, 0, -1.2e5], // Steam methane reforming
-    [8300, 45600, 1.56, -1.9e-3, 0, 0], // Ethanol dehydration
+    [-16450, -46110, -2.9355, 2.0905e-3, 0, -0.3305e5],       // NH3 synth (per mol NH3)
+    [-28618, -41166, 1.86, -0.54e-3, 0, -1.164e5],            // WGS: CO + H2O ⇌ CO2 + H2
+    [-70866, -98890, 0.5415, 0.002e-3, 0, -0.8995e5],         // SO2 ox: SO2 + ½O2 ⇌ SO3
+    [-24791, -90135, -7.663, 10.815e-3, -3.45e-6, -0.135e5],  // MeOH: CO + 2H2 ⇌ CH3OH(g)
+    [141863, 205813, 7.951, -8.708e-3, 2.164e-6, 0.097e5],    // SMR: CH4 + H2O ⇌ CO + 3H2
+    [8378, 45792, 1.376, -4.157e-3, 1.61e-6, 0.121e5],        // Ethanol dehydration
   ]
   model(
     'rxnEq',
@@ -424,7 +596,10 @@
       tC <= 99
         ? root.chem.lookup('water', { T: tC }).values.Pr
         : 0.93 * exp(-0.015 * (tC - 100)) + 0.82
-    const cp_l = tC <= 99 ? root.chem.lookup('water', { T: tC }).values.cp * 1000 : 4216 + 2.1 * (tC - 100)
+    const cp_l =
+      tC <= 99
+        ? root.chem.lookup('water', { T: tC }).values.cp * 1000
+        : if97Region1(tsat + 273.15 - 0.1, p / 1000).cp * 1000
     const g = 9.80665
     const hfg = sat.hfg * 1000
     const rhof = sat.rhof,
@@ -1875,11 +2050,7 @@
       const ar1 = -10 * log10(1 + w * w)
       const ph1 = (-atan(w) * 180) / PI
       const mag2 = (z) => -10 * log10((1 - w * w) ** 2 + (2 * z * w) ** 2)
-      const ph2 = (z) => {
-        let ang = (atan((2 * z * w) / (1 - w * w)) * 180) / PI
-        if (w * w > 1) ang += 180
-        return -ang
-      }
+      const ph2 = (z) => (-Math.atan2(2 * z * w, 1 - w * w) * 180) / PI
       return [ar1, ph1, mag2(0.25), ph2(0.25), mag2(0.70710678), (-w * 180) / PI]
     },
     'seborg control',

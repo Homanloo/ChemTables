@@ -177,6 +177,9 @@ function drawChart(axisName, mode) {
   }
   if (z) $('#horizontal').onchange = (e) => drawChart(e.target.value, mode)
   if ($('#mode')) $('#mode').onchange = (e) => drawChart(x, e.target.value)
+  function escXml(s) {
+    return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  }
   function exportChart(kind) {
     const svg = $('#plot')
     if (!svg) return
@@ -185,18 +188,55 @@ function drawChart(axisName, mode) {
     const ink = cs.getPropertyValue('--ink').trim() || '#0f1f2e'
     const muted = cs.getPropertyValue('--muted').trim() || '#5b6d7f'
     const line = cs.getPropertyValue('--line').trim() || '#dde5ec'
-    const padTop = 44,
-      totalH = h + padTop
     const inner = svg.innerHTML
       .replaceAll('var(--line)', line)
       .replaceAll('var(--card)', card)
       .replaceAll('currentColor', muted)
     const titleText = `${current.title} — ${fields[property][0]} (${fields[property][2]})`
-    const subText = (fixed ? fixed + ' · ' : '') + 'ChemTables'
+    const subParts = []
+    if (mode !== 'family' && fixed) subParts.push(fixed)
+    if (series.length === 1) {
+      const ptVal = evalAt(center, series[0])
+      subParts.push(
+        Number.isFinite(ptVal)
+          ? `${fields[x][0]} = ${quantity(x, center)} → ${fmt(ptVal)} ${unitName(property)}`
+          : `${fields[x][0]} = ${quantity(x, center)}`,
+      )
+    } else {
+      subParts.push(`${fields[x][0]} = ${quantity(x, center)}`)
+    }
+    subParts.push('ChemTables')
+    const subText = subParts.join(' · ')
+    let legendSvg = '',
+      legendBottomY = 44
+    if (series.length > 1) {
+      const items = series.map((s) => {
+        const yVal = evalAt(center, s)
+        const valStr =
+          series.length <= 6 && Number.isFinite(yVal) ? `: ${fmt(yVal)} ${unitName(property)}` : ''
+        return { color: s.color, text: s.label + valStr }
+      })
+      let lx = left,
+        ly = 56
+      const rowH = 18
+      for (const item of items) {
+        const itemW = 16 + item.text.length * 6.4 + 14
+        if (lx > left && lx + itemW > right) {
+          lx = left
+          ly += rowH
+        }
+        legendSvg += `<circle cx="${lx + 4}" cy="${ly - 4}" r="4" fill="${item.color}"/><text x="${lx + 12}" y="${ly}" font-size="11" fill="${ink}">${escXml(item.text)}</text>`
+        lx += itemW
+      }
+      legendBottomY = ly + 10
+    }
+    const padTop = legendBottomY,
+      totalH = h + padTop
     const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${totalH}" viewBox="0 0 ${w} ${totalH}" font-family="Inter, Arial, sans-serif">
 <rect width="${w}" height="${totalH}" fill="${card}"/>
-<text x="${left}" y="22" font-size="14" font-weight="650" fill="${ink}">${titleText.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</text>
-<text x="${left}" y="38" font-size="11" fill="${muted}">${subText.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</text>
+<text x="${left}" y="22" font-size="14" font-weight="650" fill="${ink}">${escXml(titleText)}</text>
+<text x="${left}" y="38" font-size="11" fill="${muted}">${escXml(subText)}</text>
+${legendSvg}
 <g transform="translate(0,${padTop})">${inner}</g>
 </svg>`
     const name = `ChemTables-${key}-${property}.${kind}`
