@@ -1315,3 +1315,114 @@ button:disabled {
     row-gap: 8px;
   }
 }
+dialog.wide {
+  width: 880px;
+}
+#batchText {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+#batchSourceInfo {
+  display: block;
+  margin-top: 4px;
+}
+.batch-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.batch-top input[type='file'] {
+  flex: 1;
+  min-width: 200px;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  height: auto;
+}
+.batch-btn {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.batch-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.batch-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.batch-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.batch-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.batch-map label {
+  font-size: 12px;
+}
+.batch-map select {
+  height: 34px;
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+.batch-summary {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal);
+}
+.batch-summary.has-err {
+  color: #b45309;
+}
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.batch-preview {
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.batch-preview table {
+  min-width: 100%;
+}
+.batch-preview th,
+.batch-preview td {
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.batch-ok {
+  color: #0b7a6f;
+  font-weight: 600;
+}
+.batch-err {
+  color: #c2410c;
+  font-weight: 600;
+}
+@media (max-width: 550px) {
+  #batch {
+    font-size: 11px;
+  }
+}

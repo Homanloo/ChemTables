@@ -534,8 +534,9 @@ $('#theme').onclick = () => {
 }
 theme(read('dark', false))
 const modal = $('dialog')
-function show(title, html) {
+function show(title, html, wide = false) {
   document.body.classList.remove('library')
+  modal.classList.toggle('wide', wide)
   $('#dialogTitle').textContent = title
   $('#content').innerHTML = html
   modal.showModal()
@@ -770,6 +771,242 @@ $('#import').onclick = () => {
       go('local')
     } catch (e) {
       $('#importError').textContent = e.message
+    }
+  }
+}
+$('#batch').onclick = () => {
+  const axes = Object.keys(grid.axes)
+  const escHtml = (s) =>
+    String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  const sampleHeader = axes
+    .map((k) => {
+      const u = unitName(k)
+      return u ? `${fields[k][1]} (${u})` : fields[k][0]
+    })
+    .join(',')
+  const sampleRows = grid.categories
+    ? grid.categories.slice(0, 3).map((c) => (c.includes(',') ? `"${c}"` : c))
+    : [0, 0.5, 1].map((frac) =>
+        axes
+          .map((k) => {
+            const xs = grid.axes[k]
+            return xs[Math.min(xs.length - 1, Math.round(frac * (xs.length - 1)))]
+          })
+          .join(','),
+      )
+  const templateCsv = [sampleHeader, ...sampleRows].join('\r\n')
+  show(
+    'Batch lookup · ' + current.title,
+    `<p>Upload a <b>.xlsx</b>, <b>.csv</b>, or <b>.tsv</b> file—or paste rows directly from Excel—to compute outputs across up to 10,000 rows offline.</p>
+ <div class="batch-top">
+   <input type="file" id="batchFile" accept=".csv,.tsv,.txt,.xlsx" aria-label="Upload CSV or Excel file">
+   <button type="button" id="batchTemplate" class="batch-btn">Download template CSV</button>
+ </div>
+ <textarea id="batchText" rows="5" aria-label="Paste CSV or Excel rows"></textarea>
+ <small id="batchSourceInfo"></small>
+ <label class="batch-check"><input type="checkbox" id="batchHeader" checked> First row contains column headers</label>
+ <div id="batchMap" class="batch-map"></div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <button type="button" id="batchRun" class="primary" style="margin:0">Run batch lookup</button>
+   <span id="batchErr" role="alert" style="color:#c2410c;font-size:13px"></span>
+ </div>
+ <div id="batchSummary"></div>
+ <div id="batchActions" class="batch-actions" hidden>
+   <button type="button" id="batchXlsx" class="batch-btn">Download Excel (.xlsx)</button>
+   <button type="button" id="batchCsv" class="batch-btn">Download CSV</button>
+   <button type="button" id="batchCopy" class="batch-btn">Copy TSV</button>
+ </div>
+ <div id="batchPreview" class="batch-preview" hidden></div>`,
+    true,
+  )
+  $('#batchText').placeholder = templateCsv
+  let activeRows = null,
+    lastBatch = null
+
+  function guessColumn(headers, axisKey, fallbackIdx) {
+    const kLow = axisKey.toLowerCase()
+    const nameLow = fields[axisKey][0].toLowerCase()
+    const symLow = fields[axisKey][1].toLowerCase()
+    const idx = headers.findIndex((h) => {
+      const s = String(h).trim().toLowerCase()
+      const head = s.split(/[([]/)[0].trim()
+      return head === kLow || head === symLow || head === nameLow || s.includes(nameLow)
+    })
+    return idx >= 0 ? idx : Math.min(fallbackIdx, Math.max(0, headers.length - 1))
+  }
+
+  function refreshMapping() {
+    $('#batchErr').textContent = ''
+    if (!activeRows || !activeRows.length) {
+      $('#batchMap').innerHTML = ''
+      return
+    }
+    const hasHeader = $('#batchHeader').checked
+    const colCount = Math.max(...activeRows.map((r) => r.length))
+    const headers = hasHeader
+      ? Array.from({ length: colCount }, (_, i) => activeRows[0][i] || `Column ${i + 1}`)
+      : Array.from({ length: colCount }, (_, i) => `Column ${i + 1}`)
+    $('#batchMap').innerHTML = axes
+      .map((k, i) => {
+        const mapped = guessColumn(headers, k, i)
+        const base = unitName(k)
+        const uGroup = grid.categories ? null : chem.units.find((g) => Object.hasOwn(g, base))
+        const curUnit = $('#unit' + i)?.value || base
+        return `<div>
+          <label>${escHtml(fields[k][0])} column
+            <select id="bcol-${k}" class="picker">${opts(
+              headers.map((h, ci) => [ci, `${h} (col ${ci + 1})`]),
+              mapped,
+            )}</select>
+          </label>
+          ${
+            uGroup
+              ? `<label>${escHtml(fields[k][0])} unit
+                  <select id="bunit-${k}" class="picker">${opts(
+                    Object.keys(uGroup).map((u) => [u, u]),
+                    curUnit,
+                  )}</select>
+                </label>`
+              : ''
+          }
+        </div>`
+      })
+      .join('')
+  }
+
+  $('#batchTemplate').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob(['\ufeff', templateCsv], { type: 'text/csv;charset=utf-8' }))
+    a.download = `ChemTables-${key}-template.csv`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  $('#batchText').oninput = () => {
+    const raw = $('#batchText').value.trim()
+    activeRows = raw ? chem.parseDelimited(raw).rows : null
+    $('#batchSourceInfo').textContent = activeRows
+      ? `Parsed ${activeRows.length} row(s) from pasted text.`
+      : ''
+    refreshMapping()
+  }
+
+  $('#batchFile').onchange = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    $('#batchErr').textContent = ''
+    try {
+      if (/\.xlsx$/i.test(file.name)) {
+        const buf = await file.arrayBuffer()
+        activeRows = (await chem.parseXlsx(buf)).rows
+        $('#batchSourceInfo').textContent = `Loaded Excel workbook "${file.name}" (${activeRows.length} row(s)).`
+        $('#batchText').value = activeRows
+          .slice(0, 200)
+          .map((r) => r.join('\t'))
+          .join('\n')
+      } else {
+        const txt = await file.text()
+        $('#batchText').value = txt
+        activeRows = chem.parseDelimited(txt).rows
+        $('#batchSourceInfo').textContent = `Loaded "${file.name}" (${activeRows.length} row(s)).`
+      }
+      refreshMapping()
+    } catch (err) {
+      activeRows = null
+      $('#batchErr').textContent = err.message || 'Could not read file.'
+      refreshMapping()
+    }
+  }
+
+  $('#batchHeader').onchange = refreshMapping
+
+  $('#batchRun').onclick = () => {
+    $('#batchErr').textContent = ''
+    if (!activeRows && $('#batchText').value.trim()) {
+      activeRows = chem.parseDelimited($('#batchText').value).rows
+      refreshMapping()
+    }
+    if (!activeRows || !activeRows.length) {
+      $('#batchErr').textContent = 'Upload a file or paste rows first.'
+      return
+    }
+    try {
+      const hasHeader = $('#batchHeader').checked
+      const colMap = {},
+        unitMap = {},
+        baseUnits = {}
+      for (const k of axes) {
+        colMap[k] = Number($(`#bcol-${k}`).value)
+        const uEl = $(`#bunit-${k}`)
+        if (uEl) {
+          unitMap[k] = uEl.value
+          baseUnits[k] = unitName(k)
+        }
+      }
+      lastBatch = chem.runBatch(key, activeRows, { hasHeader, colMap, unitMap, baseUnits })
+      const cls = lastBatch.errCount ? 'batch-summary has-err' : 'batch-summary'
+      $('#batchSummary').innerHTML = `<div class="${cls}">Processed ${lastBatch.results.length} row(s): ${lastBatch.okCount} succeeded, ${lastBatch.errCount} failed.</div>`
+      $('#batchActions').hidden = false
+      const showCols = lastBatch.outCols.slice(0, 8)
+      const headCells = [
+        '#',
+        ...lastBatch.headers.map(escHtml),
+        'Status',
+        ...showCols.map((c) => escHtml(`${fields[c][1]} (${fields[c][2]})`)),
+      ]
+      const bodyRows = lastBatch.results
+        .slice(0, 50)
+        .map(
+          (r) => `<tr>
+            <td class="num">${r.rowNum}</td>
+            ${r.raw.map((v) => `<td>${escHtml(v)}</td>`).join('')}
+            <td class="${r.status === 'OK' ? 'batch-ok' : 'batch-err'}">${escHtml(r.status)}</td>
+            ${showCols.map((c) => `<td class="num">${escHtml(fmt(r.values[c]))}</td>`).join('')}
+          </tr>`,
+        )
+        .join('')
+      $('#batchPreview').innerHTML = `<table><thead><tr>${headCells.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table>`
+      $('#batchPreview').hidden = false
+    } catch (err) {
+      $('#batchErr').textContent = err.message
+    }
+  }
+
+  $('#batchCsv').onclick = () => {
+    if (!lastBatch) return
+    const csv = chem.batchToCsv(lastBatch, fields)
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }))
+    a.download = `ChemTables-${key}-batch.csv`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  $('#batchXlsx').onclick = () => {
+    if (!lastBatch) return
+    const bytes = chem.batchToXlsx(current.title, lastBatch, fields)
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(
+      new Blob([bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }),
+    )
+    a.download = `ChemTables-${key}-batch.xlsx`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  $('#batchCopy').onclick = async () => {
+    if (!lastBatch) return
+    const tsv = chem.batchToCsv(lastBatch, fields, '\t')
+    try {
+      await navigator.clipboard.writeText(tsv)
+      notify('Batch results copied')
+    } catch {
+      notify('Use Download CSV or Excel (.xlsx).')
     }
   }
 }

@@ -52,6 +52,8 @@ with ZipFile(root.parent / "ChemTables-v3-source.zip", "w", ZIP_DEFLATED) as z:
         "service-worker.js",
         "LICENSE",
         "README.md",
+        "README.fa.md",
+        "CHANGELOG.md",
         "VALIDATION.md",
         "REFERENCES.md",
         "COVERAGE.md",

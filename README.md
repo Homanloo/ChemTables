@@ -17,6 +17,7 @@ An offline-ready **Progressive Web App (PWA)** and chemical engineering referenc
 - **Eight core ChE subjects:** Thermodynamics, Heat Transfer, Fluid Mechanics, Mass Transfer, Material & Energy Balances, Unit Operations, Reaction Engineering, and Process Control.
 - **Exact + Interpolated Lookups:** Direct analytical/numerical evaluation alongside 1D/2D linear and logarithmic-axis grid interpolation (with full row & weight transparency).
 - **Inverse Lookup:** Solve for a missing input variable from any target output with automatic bracketed multi-root detection.
+- **Batch CSV / Excel Lookup:** Upload a **`.xlsx` / `.csv` / `.tsv`** workbook—or paste directly from Excel—to evaluate up to **10,000 rows** at once across any of the 167 tools with auto-column mapping, unit conversion, and native **`.xlsx` / `.csv`** download.
 - **Interactive Charts & Export:** Plot single curves, property comparisons, or parameter families; export report-ready **SVG / PNG** charts (with embedded color legends, fixed conditions & operating points) or download **CSV** tables.
 - **Shareable State Links & Custom Data:** Copy a deep link to any table and input state, or paste your own CSV/Excel grid under *Use my own table*.
 - **Installable Offline App (PWA):** Works offline on desktop, Android, and iOS via `manifest.webmanifest` and `service-worker.js`, or open the standalone single-file `ChemTables-v3.html`.
@@ -59,5 +60,5 @@ Notice a discrepancy against a textbook edition or want to suggest a missing tab
 
 - **Intended Use:** ChemTables is built for chemical engineering education, coursework, lab reports, and preliminary engineering checks. For critical safety or detailed plant design, verify against primary standards, printed reference editions, or licensed process simulators.
 - Code is released under the [MIT License](LICENSE).
-- See [the coverage matrix](COVERAGE.md), [references and scope](REFERENCES.md), and [off-grid validation](VALIDATION.md).
+- See [the changelog](CHANGELOG.md), [coverage matrix](COVERAGE.md), [references and scope](REFERENCES.md), and [off-grid validation](VALIDATION.md).
 - Third-party font and upstream dataset licenses are included under `assets/` ([Inter SIL OFL](assets/Inter-OFL.txt), [CoolProp](assets/CoolProp-LICENSE.txt), [Chemicals](assets/chemicals-LICENSE.txt), [Fluids](assets/fluids-LICENSE.txt), [ht](assets/ht-LICENSE.txt), [Thermo](assets/thermo-LICENSE.txt), [ChemSep](assets/ChemSep-LICENSE.txt)).
