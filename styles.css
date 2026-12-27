@@ -550,6 +550,7 @@ option {
   background: var(--card);
 }
 .field select {
+  flex: none;
   width: auto;
   border-left: 1px solid var(--line);
   border-radius: 0;
@@ -1214,10 +1215,12 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+.inputs .actions {
+  gap: 18px;
+}
 #inverse {
   font-size: 13px;
   color: var(--teal);
-  margin-right: 15px;
 }
 #solve {
   display: grid;
@@ -1253,9 +1256,6 @@ button:disabled {
   #inverse,
   #reset {
     font-size: 11px;
-  }
-  #inverse {
-    margin-right: 5px;
   }
   .inputs h2 {
     font-size: 14px;
